@@ -125,6 +125,49 @@ Resources:
         - AttributeName: planId
           KeyType: HASH
 
+  KohraUsersTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: KohraUsers
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: email
+          AttributeType: S
+      KeySchema:
+        - AttributeName: email
+          KeyType: HASH
+
+  KohraAlertsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: KohraAlerts
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: alertId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: alertId
+          KeyType: HASH
+
+  KohraCheckinsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: KohraCheckins
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: checkinId
+          AttributeType: S
+      KeySchema:
+        - AttributeName: checkinId
+          KeyType: HASH
+
+  KohraUserPool:
+    Type: AWS::Cognito::UserPool
+    Properties:
+      UserPoolName: KohraRunUsers
+      AutoVerifiedAttributes:
+        - email
+
   NudgeTopic:
     Type: AWS::SNS::Topic
     Properties:

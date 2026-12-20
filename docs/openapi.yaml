@@ -1,0 +1,100 @@
+openapi: 3.0.3
+info:
+  title: Kohra Run API
+  version: 1.0.0
+  description: Fog-aware winter last-mile delivery route planner API. Orders and alerts are simulated.
+paths:
+  /health:
+    get:
+      summary: Service health check
+      responses:
+        '200':
+          description: Healthy
+  /weather/cities:
+    get:
+      summary: Morning fog risk for Indian cities via Open-Meteo
+      responses:
+        '200':
+          description: List of city visibility summaries
+  /geocode:
+    get:
+      summary: City search via Open-Meteo Geocoding API
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Matching city coordinates
+  /auth/signup:
+    post:
+      summary: Create local account with salted scrypt password hash
+      responses:
+        '201':
+          description: User created with signed token
+  /auth/login:
+    post:
+      summary: Authenticate local user
+      responses:
+        '200':
+          description: Signed session token
+  /plan:
+    post:
+      summary: Compute fog-aware optimized route and rider brief
+      responses:
+        '200':
+          description: Original vs optimized plan, forecast, and rider brief
+  /plan/{planId}:
+    get:
+      summary: Retrieve saved plan
+      responses:
+        '200':
+          description: Saved plan JSON
+    delete:
+      summary: Delete saved plan
+      responses:
+        '200':
+          description: Deleted
+  /plan/{planId}/nudge:
+    post:
+      summary: Trigger dispatcher SNS alert or return simulated email preview
+      responses:
+        '200':
+          description: Nudge result or simulated preview
+  /departure-finder:
+    post:
+      summary: Simulate 04:00-12:00 start times in 15-min steps
+      responses:
+        '200':
+          description: Danger curve and recommended departure window
+  /fleet:
+    post:
+      summary: Split 12-30 stops across 1-6 riders and optimize per rider
+      responses:
+        '200':
+          description: Per-rider routes and lowest-exposure leaderboard
+  /assistant:
+    post:
+      summary: Plan-aware Q&A with deterministic evidence tools
+      responses:
+        '200':
+          description: Answer and evidence chips
+  /checkins:
+    get:
+      summary: List rider check-ins
+      responses:
+        '200':
+          description: Recent check-ins
+    post:
+      summary: Record check-in or simulated SOS alert
+      responses:
+        '201':
+          description: Check-in recorded
+  /alerts:
+    get:
+      summary: List dispatcher alerts
+      responses:
+        '200':
+          description: Alerts feed

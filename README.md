@@ -2,41 +2,59 @@
 
 **Fog-aware winter last-mile delivery route planner for India.**
 
-> **Disclaimers:** This is a decision aid, not a safety guarantee. Orders and routes are simulated. Kohra Run is not affiliated with Amazon.
+> **Disclaimers:** This is a decision aid, not a safety guarantee. All delivery stops, riders, and alerts are simulated. Kohra Run is not affiliated with Amazon.
 
 ---
 
 ## Problem
 
-During winter mornings in Indian cities, visibility can drop below 200 m before 08:00 IST. Standard delivery sequences often send riders onto highways and open roads during peak fog, increasing exposure to low-visibility hazards.
+During winter mornings across Indian cities, dense fog (<200 m visibility) before 08:00 IST exposes delivery riders on highways and open roads to severe hazards. Standard shortest-path routing ignores hourly visibility shifts.
 
-## How It Works
+## Features
 
-1. **Stop Setup:** Enter 8–12 delivery stops with road types (`highway`, `open_road`, `dense_cluster`) and time windows, or load a city sample (Chennai, Delhi, Lucknow).
-2. **Weather Forecast:** Fetches hourly `visibility`, `temperature_2m`, `relative_humidity_2m`, and `dew_point_2m` from Open-Meteo, or overlays the clearly labeled **Demo fog scenario** winter-morning visibility curve when live weather is clear.
-3. **Fog-Aware Optimization (`planner.py`):** Evaluates `risk = visibilityFactor * roadWeight + coldFactor`, applies low-visibility travel slowdowns, and runs greedy + 2-opt re-sequencing to shift high-risk stops into clearer hours.
-4. **AI Rider Brief (`brief.py`):** Uses the **Strands Agents SDK** (AWS open source), configurable via `BRIEF_PROVIDER` (`template` | `bedrock` | `ollama`), with automatic fallback to deterministic English or Tamil templates.
-5. **Hero Result:** Shows **Original: 3 in danger → Optimized: 0** with animated metrics, a CartoDB Dark Matter Leaflet map, an hourly visibility area chart with stop ETAs, and a simulated dispatcher alert preview.
+- **Landing & Open Guest Access (`/` & `/login`):** Animated `3 -> 0` hero, live 5-city Open-Meteo fog widget, FAQ, and instant Guest Rider/Dispatcher access (plus optional salted-scrypt local auth).
+- **8-City Route Planner (`/app/planner`):** Chennai, Delhi, Lucknow, Mumbai, Kolkata, Bengaluru, Hyderabad, Amritsar + Open-Meteo Geocoding city search, drag-and-drop stop reordering, EN/TA/HI briefs, Voice Brief (`speechSynthesis`), and Rider Safety Center (gear checklist, check-in, simulated SOS).
+- **Time Machine & Safe Departure Finder (`/app/time-machine`):** Play/pause timeline scrubbing rider position & fog opacity, plus 04:00–12:00 15-min departure simulation.
+- **Multi-Rider Fleet Dispatch (`/app/fleet`):** Balanced spatial clustering across 1–6 riders with drag-and-drop stop reassignment and lowest-exposure leaderboard.
+- **Fog Risk Heatmap (`/app/heatmap`):** Approximate interpolated city visibility grid + 24-hour multi-city bar comparison.
+- **Ask Kohra Assistant (`/app/assistant`):** Plan-aware Q&A with deterministic evidence tools.
+- **History, Compare, Export & Public Links (`/app/history`, `/share/:planId`, `/track/:planId/:stopId`):** Side-by-side plan compare, CSV export, print report, Alerts Center, Rider Share view, and Customer Fog-Adjusted ETA page.
+- **Analytics, Settings, PWA & OpenAPI (`/app/analytics`, `/app/settings`, `/app/api`, `/app/about`):** Season metrics, configurable cutoffs, offline PWA shell, and `docs/openapi.yaml`.
 
 ## Screenshots
 
-- *Hero Compare & Mission Rail (Desktop)* — `[docs/screenshots/desktop-hero.png]` *(placeholder)*
-- *Dark-Mode Route Map & Visibility Area Chart* — `[docs/screenshots/map-chart.png]` *(placeholder)*
-- *Mobile Floating Dock (360px)* — `[docs/screenshots/mobile-dock.png]` *(placeholder)*
+Capture and place screenshots in `docs/screenshots/`:
+1. `docs/screenshots/landing.png` — Landing page & live 5-city fog widget
+2. `docs/screenshots/planner-hero.png` — Planner `Original: 3 in danger -> Optimized: 0` hero & dark map
+3. `docs/screenshots/time-machine.png` — Time Machine replay & Safe Departure Finder
+4. `docs/screenshots/fleet.png` — Multi-rider Fleet Dispatch & leaderboard
+5. `docs/screenshots/heatmap.png` — Fog Risk Heatmap & multi-city chart
+6. `docs/screenshots/assistant.png` — Ask Kohra Assistant with evidence chips
 
-## Local vs AWS Architecture
+## Architecture (Local vs AWS)
+
+```mermaid
+flowchart LR
+  Browser["React + Vite + Leaflet PWA (Runs Locally / Amplify)"] -->|"HTTP JSON"| API["local_server.py (Runs Locally) / API Gateway + Lambda (AWS)"]
+  API -->|"Visibility & Geocoding"| OpenMeteo["Open-Meteo API / Demo Fog Curve"]
+  API -->|"Risk 2-Opt, Fleet, Departure"| Planner["planner.py, fleet.py, departure.py"]
+  API -->|"Strands Agents SDK"| Brief["Template / Ollama (Local) or Bedrock (AWS)"]
+  API -->|"Plans, Users, Alerts, Check-ins"| Store["SQLite (Runs Locally) / DynamoDB (AWS)"]
+  API -->|"Nudges & SOS Preview"| Nudge["Simulated Preview (Local) / EventBridge + SNS (AWS)"]
+```
 
 | Component | Runs Locally Now | Intended AWS Deployment (`template.yaml`) |
 |---|---|---|
 | Frontend | Vite dev server (`npm run dev`) | AWS Amplify Hosting |
 | API & Compute | `backend/local_server.py` | Amazon API Gateway (HTTP API) + AWS Lambda (Python 3.12) |
-| AI Rider Brief | Strands template / local Ollama (`BRIEF_PROVIDER`) | Amazon Bedrock via Strands Agents SDK |
-| Persistence | In-memory + `.kohra_plans_local.json` | Amazon DynamoDB (`KohraPlans`) |
-| Dispatcher Nudges | Simulated email preview (`ENABLE_NUDGES=false`) | Amazon EventBridge Scheduler + Amazon SNS |
+| AI Brief & Assistant | Strands Agents SDK (`template` / `ollama`) | Amazon Bedrock via Strands Agents SDK |
+| Persistence | SQLite (`.kohra_local.db`) | Amazon DynamoDB (`KohraPlans`, `KohraUsers`, `KohraAlerts`, `KohraCheckins`) |
+| Auth | Salted `scrypt` + HMAC tokens (`REQUIRE_LOGIN=false`) | Amazon Cognito (`KohraUserPool`) |
+| Nudges | Simulated email preview (`ENABLE_NUDGES=false`) | Amazon EventBridge Scheduler + Amazon SNS |
 
-## Run Locally on Windows (No AWS Account Required)
+## Run Locally on Windows
 
-### 1. Backend
+### Backend
 ```powershell
 cd kohra-run\backend
 python -m venv .venv
@@ -45,28 +63,33 @@ pip install -r requirements.txt
 pytest -v
 python local_server.py
 ```
-The local API runs at `http://127.0.0.1:3000` with `BRIEF_PROVIDER=template` by default.
 
-### 2. Frontend
+### Frontend
 ```powershell
 cd kohra-run\frontend
 npm install
 npm run dev
 ```
-Open the Vite URL (usually `http://localhost:5173`).
 
-## Optional: LocalStack / SAM Local / AWS Deployment
+## Environment Variables
 
-If you later install AWS SAM CLI (`sam`) or LocalStack:
+| Variable | Default | Purpose |
+|---|---|---|
+| `BRIEF_PROVIDER` | `template` | `template`, `bedrock`, or `ollama` |
+| `REQUIRE_LOGIN` | `false` | Enforce token auth on `/app` routes |
+| `ENABLE_NUDGES` | `false` | Publish real SNS alerts when deployed |
+| `KOHRA_DB_PATH` | `.kohra_local.db` | Local SQLite database path |
+| `VITE_API_URL` | `http://127.0.0.1:3000` | Backend API URL for Vite |
+
+## Testing
+
 ```powershell
-cd kohra-run
-sam build
-sam local start-api   # optional local Lambda emulation
-sam deploy --guided   # deploy to AWS when you have an account
+python -m pytest kohra-run\backend -c kohra-run\backend\pytest.ini -v
+cd kohra-run\frontend; npm run build
 ```
 
-## Limitations
+## Limitations & Next Steps
 
-- **Simulated Orders:** Stop coordinates, road types, and time windows are simulated.
+- **Simulated Orders & Alerts:** Stops, riders, and SOS/SNS alerts are simulated.
 - **Coarse Visibility Forecasts:** Hourly weather grids do not capture hyper-local street fog pockets.
-- **Decision Aid Only:** Does not replace rider judgment or guarantee road safety.
+- **Next Steps:** Integrate live traffic speeds, real-time rider telemetry, and hyper-local roadside visibility sensors.

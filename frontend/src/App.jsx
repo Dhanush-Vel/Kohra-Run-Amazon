@@ -15,15 +15,10 @@ import AssistantPage from './pages/AssistantPage'
 import HistoryPage from './pages/HistoryPage'
 import SharePlanPage from './pages/SharePlanPage'
 import TrackEtaPage from './pages/TrackEtaPage'
-
-function ComingSoonPage({ title }) {
-  return (
-    <div className="glass-card rounded-2xl p-8 text-center space-y-2">
-      <h1 className="font-display text-2xl font-bold text-white">{title}</h1>
-      <p className="text-sm text-slate-400">Included in Tier 3...</p>
-    </div>
-  )
-}
+import AnalyticsPage from './pages/AnalyticsPage'
+import SettingsPage from './pages/SettingsPage'
+import ApiDocsPage from './pages/ApiDocsPage'
+import AboutPage from './pages/AboutPage'
 
 export default function App() {
   return (
@@ -44,10 +39,10 @@ export default function App() {
                 <Route path="heatmap" element={<HeatmapPage />} />
                 <Route path="history" element={<HistoryPage />} />
                 <Route path="assistant" element={<AssistantPage />} />
-                <Route path="analytics" element={<ComingSoonPage title="Analytics" />} />
-                <Route path="settings" element={<ComingSoonPage title="Settings" />} />
-                <Route path="api" element={<ComingSoonPage title="API Docs" />} />
-                <Route path="about" element={<ComingSoonPage title="About Kohra Run" />} />
+                <Route path="analytics" element={<AnalyticsPage />} />
+                <Route path="settings" element={<SettingsPage />} />
+                <Route path="api" element={<ApiDocsPage />} />
+                <Route path="about" element={<AboutPage />} />
               </Route>
               <Route path="*" element={<Navigate to="/" replace />} />
             </Routes>
