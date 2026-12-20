@@ -19,6 +19,7 @@ import AnalyticsPage from './pages/AnalyticsPage'
 import SettingsPage from './pages/SettingsPage'
 import ApiDocsPage from './pages/ApiDocsPage'
 import AboutPage from './pages/AboutPage'
+import CorbelDemo from './components/ui/corbel-demo'
 
 export default function App() {
   return (
@@ -29,6 +30,7 @@ export default function App() {
             <Routes>
               <Route path="/" element={<LandingPage />} />
               <Route path="/login" element={<LoginPage />} />
+              <Route path="/corbel-demo" element={<CorbelDemo />} />
               <Route path="/share/:planId" element={<SharePlanPage />} />
               <Route path="/track/:planId/:stopId" element={<TrackEtaPage />} />
               <Route path="/app" element={<AppShell />}>
