@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('../../frontend/node_modules/@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: normal;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  width: 1280px;
+  height: 720px;
+  overflow: hidden;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background:
+    radial-gradient(circle at 74% 52%, rgba(243, 140, 43, 0.28), transparent 46%),
+    radial-gradient(circle at 20% 18%, rgba(255, 255, 255, 0.72), transparent 52%),
+    linear-gradient(135deg, #FBF8F1 0%, #E7D7BA 100%);
+  color: #1B274A;
+  position: relative;
+}
+.fog-band {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0) 45%, rgba(231,215,186,0.35) 100%);
+  pointer-events: none;
+}
+.safe {
+  position: absolute;
+  inset: 56px 96px; /* ~8% safe margin */
+  display: grid;
+  grid-template-columns: 1.02fr 1.18fr;
+  align-items: center;
+  gap: 32px;
+}
+.top-pill {
+  position: absolute;
+  top: 42px;
+  left: 64px;
+  background: #1B274A;
+  color: #FFFFFF;
+  font-weight: 800;
+  font-size: 20px;
+  letter-spacing: 0.04em;
+  padding: 10px 22px;
+  border-radius: 999px;
+  box-shadow: 0 10px 24px -10px rgba(27,39,74,0.45);
+}
+.left {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  z-index: 2;
+}
+.headline {
+  font-size: 74px;
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: #1B274A;
+}
+.pill-highlight {
+  display: inline-block;
+  white-space: nowrap;
+  background: #F38C2B;
+  color: #1B274A;
+  padding: 6px 22px 10px;
+  border-radius: 20px;
+  box-shadow: 0 14px 30px -12px rgba(243, 140, 43, 0.55);
+  margin-bottom: 10px;
+}
+.sub-stat {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 2px solid rgba(27, 39, 74, 0.14);
+  border-radius: 16px;
+  padding: 12px 20px;
+  width: fit-content;
+  font-size: 26px;
+  font-weight: 800;
+  color: #1B274A;
+  box-shadow: 0 12px 28px -14px rgba(27,39,74,0.25);
+}
+.sub-stat .bad { color: #C0392B; }
+.sub-stat .good { color: #1E8E6E; }
+.wordmark {
+  position: absolute;
+  bottom: 42px;
+  left: 64px;
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #1B274A;
+}
+.wordmark span {
+  font-style: italic;
+  font-weight: 700;
+}
+.tech-note {
+  position: absolute;
+  bottom: 92px; /* clear of YouTube duration badge */
+  right: 64px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #1B274A;
+  opacity: 0.78;
+  background: rgba(255,255,255,0.72);
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(27,39,74,0.12);
+}
+.right {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.device-frame {
+  width: 650px;
+  border-radius: 22px;
+  background: #FFFFFF;
+  padding: 10px;
+  border: 2px solid rgba(27, 39, 74, 0.16);
+  box-shadow: 0 36px 70px -22px rgba(27, 39, 74, 0.45), 0 0 0 1px rgba(255,255,255,0.6) inset;
+  transform: rotate(3.5deg);
+}
+.device-bar {
+  display: flex;
+  gap: 6px;
+  padding: 4px 8px 10px;
+}
+.dot { width: 10px; height: 10px; border-radius: 50%; background: #E7D7BA; }
+.dot:first-child { background: #F38C2B; }
+.device-frame img {
+  width: 100%;
+  display: block;
+  border-radius: 14px;
+  border: 1px solid rgba(27,39,74,0.08);
+}
+.glass-chip {
+  position: absolute;
+  top: -18px;
+  left: -14px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  border: 2px solid #1B274A;
+  border-radius: 999px;
+  padding: 10px 20px;
+  font-size: 22px;
+  font-weight: 800;
+  color: #1B274A;
+  box-shadow: 0 16px 32px -12px rgba(27,39,74,0.35);
+  z-index: 3;
+}
+.arrow-svg {
+  position: absolute;
+  left: -74px;
+  top: 72px;
+  width: 118px;
+  height: 76px;
+  z-index: 4;
+  filter: drop-shadow(0 6px 12px rgba(243, 140, 43, 0.35));
+}
+</style>
+</head>
+<body>
+  <div class="fog-band"></div>
+  <div class="top-pill">WinterHacks</div>
+
+  <div class="safe">
+    <div class="left">
+      <div class="headline">
+        <span class="pill-highlight">FOG-SAFE</span><br />
+        ROUTES
+      </div>
+      <div class="sub-stat">
+        <span class="bad">3 in danger</span>
+        <span>&rarr;</span>
+        <span class="good">0</span>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="glass-chip">Visibility 180 m</div>
+      <svg class="arrow-svg" viewBox="0 0 120 80" fill="none">
+        <path d="M8 58 C 36 16, 72 14, 106 32" stroke="#F38C2B" stroke-width="7" stroke-linecap="round"/>
+        <path d="M90 18 L110 34 L88 44" stroke="#F38C2B" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <div class="device-frame">
+        <div class="device-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+        <img src="./planner-hero.png" alt="Kohra Run Planner" />
+      </div>
+    </div>
+  </div>
+
+  <div class="wordmark">kohra <span>run</span></div>
+  <div class="tech-note">AWS Strands Agents + SAM</div>
+</body>
+</html>
