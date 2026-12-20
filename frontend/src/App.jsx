@@ -7,6 +7,7 @@ import { ThemeProvider } from './context/ThemeContext'
 import AppShell from './components/AppShell'
 import LandingPage from './pages/LandingPage'
 import LoginPage from './pages/LoginPage'
+import SignupPage from './pages/SignupPage'
 import DashboardPage from './pages/DashboardPage'
 import PlannerPage from './pages/PlannerPage'
 import TimeMachinePage from './pages/TimeMachinePage'
@@ -32,6 +33,7 @@ export default function App() {
               <Routes>
                 <Route path="/" element={<LandingPage />} />
                 <Route path="/login" element={<LoginPage />} />
+                <Route path="/signup" element={<SignupPage />} />
                 <Route path="/corbel-demo" element={<CorbelDemo />} />
                 <Route path="/share/:planId" element={<SharePlanPage />} />
                 <Route path="/track/:planId/:stopId" element={<TrackEtaPage />} />
