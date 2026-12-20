@@ -28,10 +28,10 @@ export default function AnalyticsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <span className="text-xs uppercase tracking-widest text-teal-300 font-semibold">
+        <span className="text-xs uppercase tracking-widest text-[var(--muted)] font-semibold">
           Computed From Saved Plans
         </span>
-        <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
+        <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--text)]">
           Season Analytics
         </h1>
       </div>
@@ -43,22 +43,22 @@ export default function AnalyticsPage() {
           { label: 'On-Time Window Rate', val: `${onTimePct}%`, icon: TrendingDown },
           { label: 'Exposure Hours Saved', val: `${savedHours}h`, icon: Clock },
         ].map(({ label, val, icon: Icon }) => (
-          <div key={label} className="glass-card rounded-2xl p-4 space-y-1.5">
-            <div className="flex justify-between text-xs text-slate-400">
+          <div key={label} className="glass-card p-4 space-y-1.5">
+            <div className="flex justify-between text-xs text-[var(--muted)] font-semibold">
               <span>{label}</span>
-              <Icon className="w-4 h-4 text-teal-300" />
+              <Icon className="w-4 h-4 text-[var(--accent)]" />
             </div>
-            <div className="font-display text-2xl font-extrabold text-white">{val}</div>
+            <div className="font-display text-2xl font-extrabold text-[var(--text)]">{val}</div>
           </div>
         ))}
       </div>
 
-      <div className="glass-card rounded-2xl p-5 space-y-3">
-        <h2 className="font-display text-base font-bold text-white">
+      <div className="glass-card p-5 space-y-3">
+        <h2 className="font-display text-base font-bold text-[var(--text)]">
           Danger Reduction Across Plans
         </h2>
         {plans.length === 0 ? (
-          <p className="text-sm text-slate-400 py-4">
+          <p className="text-sm text-[var(--muted)] py-4">
             Run a few plans in the Planner to populate season analytics.
           </p>
         ) : (
@@ -68,13 +68,13 @@ export default function AnalyticsPage() {
               const opt = p.optimized?.stopsInDanger || 0
               return (
                 <div key={p.planId} className="space-y-1 text-xs">
-                  <div className="flex justify-between text-slate-300">
-                    <span>{p.city} (#{p.planId})</span>
+                  <div className="flex justify-between text-[var(--muted)]">
+                    <span className="font-semibold text-[var(--text)]">{p.city} (#{p.planId})</span>
                     <span>Original {orig} &rarr; Optimized {opt}</span>
                   </div>
-                  <div className="h-2 rounded-full bg-white/5 overflow-hidden flex">
+                  <div className="h-2.5 rounded-full bg-[var(--surface-2)] border border-[var(--border)] overflow-hidden flex">
                     <div
-                      className="bg-emerald-400 h-full"
+                      className="bg-[var(--safe)] h-full"
                       style={{ width: `${orig > 0 ? Math.max(10, ((orig - opt) / orig) * 100) : 100}%` }}
                     />
                   </div>

@@ -52,10 +52,10 @@ export default function AssistantPage() {
   return (
     <div className="space-y-6">
       <div>
-        <span className="text-xs uppercase tracking-widest text-teal-300 font-semibold">
+        <span className="text-xs uppercase tracking-widest text-[var(--muted)] font-semibold">
           Strands Plan Q&amp;A
         </span>
-        <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
+        <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--text)]">
           Ask Kohra Assistant
         </h1>
       </div>
@@ -66,25 +66,25 @@ export default function AssistantPage() {
             key={p}
             type="button"
             onClick={() => ask(p)}
-            className="px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-teal-200 flex items-center gap-1.5"
+            className="px-3 py-1.5 rounded-full bg-[var(--surface)] hover:bg-[var(--surface-2)] border border-[var(--border)] text-xs font-semibold text-[var(--text)] flex items-center gap-1.5"
           >
-            <Sparkles className="w-3 h-3" /> {p}
+            <Sparkles className="w-3 h-3 text-[var(--accent)]" /> {p}
           </button>
         ))}
       </div>
 
-      <div className="glass-card rounded-2xl p-4 space-y-4 min-h-[360px] flex flex-col justify-between">
+      <div className="glass-card p-4 space-y-4 min-h-[360px] flex flex-col justify-between">
         <div className="space-y-3 max-h-96 overflow-y-auto pr-1">
           {messages.map((m, idx) => (
             <div
               key={idx}
-              className={`rounded-2xl p-3.5 text-sm space-y-2 ${
+              className={`rounded-2xl p-3.5 text-sm space-y-2 border ${
                 m.role === 'user'
-                  ? 'bg-teal-400/15 border border-teal-300/30 ml-8 text-white'
-                  : 'bg-slate-950/70 border border-white/10 mr-8 text-slate-200'
+                  ? 'bg-[var(--primary)] text-[var(--on-primary)] border-transparent ml-8'
+                  : 'bg-[var(--surface-2)] border-[var(--border)] mr-8 text-[var(--text)]'
               }`}
             >
-              <div className="flex items-center gap-2 text-xs font-semibold text-teal-300">
+              <div className="flex items-center gap-2 text-xs font-semibold opacity-80">
                 <MessageSquare className="w-3.5 h-3.5" />
                 {m.role === 'user' ? 'You' : `Kohra (${m.source || 'assistant'})`}
               </div>
@@ -94,9 +94,9 @@ export default function AssistantPage() {
                   {m.evidence.map((ev, i) => (
                     <span
                       key={i}
-                      className="px-2 py-0.5 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300"
+                      className="px-2 py-0.5 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[11px] text-[var(--muted)]"
                     >
-                      {ev.label}: <strong className="text-white">{ev.value}</strong>
+                      {ev.label}: <strong className="text-[var(--text)]">{ev.value}</strong>
                     </span>
                   ))}
                 </div>
@@ -110,14 +110,14 @@ export default function AssistantPage() {
             e.preventDefault()
             ask()
           }}
-          className="flex gap-2 pt-2 border-t border-white/10"
+          className="flex gap-2 pt-2 border-t border-[var(--border)]"
         >
           <input
             type="text"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="Ask about visibility, safest time, or riskiest stop..."
-            className="flex-1 bg-slate-950/80 border border-white/10 rounded-xl px-3.5 py-2.5 text-sm text-white"
+            className="flex-1 kr-input rounded-xl px-3.5 py-2.5 text-sm"
           />
           <button
             type="submit"

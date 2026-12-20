@@ -75,53 +75,53 @@ export default function HistoryPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="text-xs uppercase tracking-widest text-teal-300 font-semibold">
+          <span className="text-xs uppercase tracking-widest text-[var(--muted)] font-semibold">
             Saved Plans, Exports &amp; Alerts
           </span>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--text)]">
             History &amp; Alerts Center
           </h1>
         </div>
         <button
           type="button"
           onClick={() => window.print()}
-          className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-semibold text-teal-200 flex items-center gap-2"
+          className="kr-btn-secondary px-4 py-2 rounded-xl text-sm font-semibold flex items-center gap-2"
         >
           <Printer className="w-4 h-4" /> Print Report
         </button>
       </div>
 
-      {/* Compare Two Plans */}
       {compared.length === 2 && (
-        <div className="glass-card rounded-2xl p-4 border-teal-300/30 space-y-2">
-          <h2 className="font-display text-base font-bold text-white">Side-by-Side Comparison</h2>
+        <div className="glass-card p-4 space-y-2">
+          <h2 className="font-display text-base font-bold text-[var(--text)]">
+            Side-by-Side Comparison
+          </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             {compared.map((p) => (
-              <div key={p.planId} className="rounded-xl bg-slate-950/70 p-3 space-y-1">
-                <div className="font-bold text-teal-200">{p.city} (#{p.planId})</div>
-                <div>Danger: {p.original?.stopsInDanger} &rarr; {p.optimized?.stopsInDanger}</div>
-                <div>Risk: {p.optimized?.totalRisk} &middot; Duration: {p.optimized?.totalDurationMinutes}m</div>
+              <div key={p.planId} className="rounded-xl bg-[var(--surface-2)] border border-[var(--border)] p-3 space-y-1">
+                <div className="font-bold text-[var(--text)]">{p.city} (#{p.planId})</div>
+                <div className="text-[var(--muted)]">Danger: {p.original?.stopsInDanger} &rarr; {p.optimized?.stopsInDanger}</div>
+                <div className="text-[var(--muted)]">Risk: {p.optimized?.totalRisk} &middot; Duration: {p.optimized?.totalDurationMinutes}m</div>
               </div>
             ))}
           </div>
         </div>
       )}
 
-      {/* Saved Plans */}
-      <div className="glass-card rounded-2xl p-4 space-y-3">
+      <div className="glass-card p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="font-display text-base font-bold text-white">Saved Plans</h2>
+          <h2 className="font-display text-base font-bold text-[var(--text)]">Saved Plans</h2>
           <input
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter by city or ID..."
-            className="bg-slate-950/70 border border-white/10 rounded-xl px-3 py-1.5 text-xs text-white"
+            className="kr-input rounded-xl px-3 py-1.5 text-xs"
           />
         </div>
 
         {filtered.length === 0 ? (
-          <p className="text-sm text-slate-400 py-4 text-center">
+          <p className="text-sm text-[var(--muted)] py-4 text-center">
             No saved plans yet. Run the Planner to save one.
           </p>
         ) : (
@@ -129,12 +129,12 @@ export default function HistoryPage() {
             {filtered.map((p) => (
               <div
                 key={p.planId}
-                className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-950/60 border border-white/5 text-sm"
+                className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-sm"
               >
                 <div>
-                  <strong className="text-white">{p.city}</strong>
-                  <span className="text-xs text-slate-400 ml-2">#{p.planId}</span>
-                  <span className="ml-3 text-xs text-emerald-300 font-semibold">
+                  <strong className="text-[var(--text)]">{p.city}</strong>
+                  <span className="text-xs text-[var(--faint)] ml-2">#{p.planId}</span>
+                  <span className="ml-3 text-xs px-2 py-0.5 rounded-full bg-[var(--safe-soft)] text-[var(--safe)] font-semibold">
                     {p.original?.stopsInDanger} &rarr; {p.optimized?.stopsInDanger} danger
                   </span>
                 </div>
@@ -142,10 +142,10 @@ export default function HistoryPage() {
                   <button
                     type="button"
                     onClick={() => toggleCompare(p.planId)}
-                    className={`px-2.5 py-1 rounded-lg border ${
+                    className={`px-2.5 py-1 rounded-lg border font-semibold ${
                       compareIds.includes(p.planId)
-                        ? 'bg-teal-300 text-slate-950 border-teal-300'
-                        : 'border-white/10 text-slate-300'
+                        ? 'bg-[var(--primary)] text-[var(--on-primary)] border-[var(--primary)]'
+                        : 'border-[var(--border)] text-[var(--muted)]'
                     }`}
                   >
                     Compare
@@ -153,20 +153,20 @@ export default function HistoryPage() {
                   <button
                     type="button"
                     onClick={() => exportCsv(p)}
-                    className="px-2.5 py-1 rounded-lg bg-white/5 text-slate-200 flex items-center gap-1"
+                    className="px-2.5 py-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] flex items-center gap-1"
                   >
                     <Download className="w-3.5 h-3.5" /> CSV
                   </button>
                   <Link
                     to={`/share/${p.planId}`}
-                    className="px-2.5 py-1 rounded-lg bg-white/5 text-teal-200 flex items-center gap-1"
+                    className="px-2.5 py-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] flex items-center gap-1"
                   >
                     <ExternalLink className="w-3.5 h-3.5" /> Share
                   </Link>
                   {p.stops?.[0] && (
                     <Link
                       to={`/track/${p.planId}/${p.stops[0].id}`}
-                      className="px-2.5 py-1 rounded-lg bg-white/5 text-violet-200"
+                      className="px-2.5 py-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-[var(--text)]"
                     >
                       Track Stop 1
                     </Link>
@@ -175,7 +175,7 @@ export default function HistoryPage() {
                     type="button"
                     onClick={() => handleDelete(p.planId)}
                     aria-label="Delete plan"
-                    className="p-1.5 text-slate-400 hover:text-rose-300"
+                    className="p-1.5 text-[var(--muted)] hover:text-[var(--danger)]"
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -186,13 +186,12 @@ export default function HistoryPage() {
         )}
       </div>
 
-      {/* Alerts Center */}
-      <div className="glass-card rounded-2xl p-4 space-y-3">
-        <h2 className="font-display text-base font-bold text-white flex items-center gap-2">
-          <Bell className="w-4 h-4 text-amber-300" /> Alerts Center (Simulated Channels)
+      <div className="glass-card p-4 space-y-3">
+        <h2 className="font-display text-base font-bold text-[var(--text)] flex items-center gap-2">
+          <Bell className="w-4 h-4 text-[var(--accent)]" /> Alerts Center (Simulated Channels)
         </h2>
         {alerts.length === 0 ? (
-          <p className="text-sm text-slate-400 py-3">No alerts yet.</p>
+          <p className="text-sm text-[var(--muted)] py-3">No alerts yet.</p>
         ) : (
           <div className="space-y-2">
             {alerts.map((a) => (
@@ -200,20 +199,20 @@ export default function HistoryPage() {
                 key={a.alertId}
                 className={`rounded-xl p-3 border text-xs sm:text-sm flex items-start justify-between gap-3 ${
                   a.severity === 'critical'
-                    ? 'bg-rose-500/15 border-rose-400/40'
-                    : 'bg-slate-950/60 border-white/10'
+                    ? 'bg-[var(--danger-soft)] border-[var(--danger)]/30'
+                    : 'bg-[var(--surface-2)] border-[var(--border)]'
                 }`}
               >
                 <div className="space-y-1">
-                  <div className="font-semibold text-white">{a.title}</div>
-                  <div className="text-slate-300">{a.message}</div>
-                  <div className="text-[11px] text-slate-400">Channel: {a.channel}</div>
+                  <div className="font-semibold text-[var(--text)]">{a.title}</div>
+                  <div className="text-[var(--muted)]">{a.message}</div>
+                  <div className="text-[11px] text-[var(--faint)]">Channel: {a.channel}</div>
                 </div>
                 {!a.isRead && (
                   <button
                     type="button"
                     onClick={() => handleMarkRead(a.alertId)}
-                    className="px-2.5 py-1 rounded-lg bg-white/10 text-xs text-teal-200 flex items-center gap-1 shrink-0"
+                    className="px-2.5 py-1 rounded-lg bg-[var(--surface)] border border-[var(--border)] text-xs text-[var(--text)] flex items-center gap-1 shrink-0"
                   >
                     <Check className="w-3.5 h-3.5" /> Read
                   </button>

@@ -24,26 +24,26 @@ export function ToastProvider({ children }) {
         {toasts.map((t) => {
           const Icon =
             t.type === 'success' ? CheckCircle2 : t.type === 'error' ? AlertTriangle : Info
-          const border =
+          const tone =
             t.type === 'success'
-              ? 'border-emerald-400/40 text-emerald-100'
+              ? 'border-[var(--safe)] text-[var(--safe)]'
               : t.type === 'error'
-              ? 'border-rose-400/40 text-rose-100'
-              : 'border-teal-400/40 text-teal-100'
+              ? 'border-[var(--danger)] text-[var(--danger)]'
+              : 'border-[var(--primary)] text-[var(--text)]'
           return (
             <div
               key={t.id}
-              className={`pointer-events-auto glass-card rounded-xl px-4 py-3 text-sm flex items-center justify-between gap-3 shadow-2xl ${border}`}
+              className={`pointer-events-auto glass-card px-4 py-3 text-sm flex items-center justify-between gap-3 ${tone}`}
             >
               <div className="flex items-center gap-2.5">
                 <Icon className="w-4 h-4 shrink-0" />
-                <span>{t.message}</span>
+                <span className="text-[var(--text)]">{t.message}</span>
               </div>
               <button
                 type="button"
                 aria-label="Dismiss notification"
                 onClick={() => setToasts((prev) => prev.filter((x) => x.id !== t.id))}
-                className="text-slate-400 hover:text-white"
+                className="text-[var(--muted)] hover:text-[var(--text)]"
               >
                 <X className="w-4 h-4" />
               </button>

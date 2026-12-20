@@ -46,17 +46,16 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="aurora-bg min-h-screen text-slate-100 flex items-center justify-center p-4 relative">
+    <div className="aurora-bg min-h-screen text-[var(--text)] flex items-center justify-center p-4 relative">
       <SnowParticles />
-      <div className="relative z-10 glass-card max-w-md w-full rounded-2xl p-6 space-y-6 shadow-2xl">
+      <div className="relative z-10 glass-card max-w-md w-full p-6 space-y-6">
         <div className="text-center space-y-2 flex flex-col items-center">
-          <KohraLogo variant="dark" size="lg" />
-          <p className="text-xs text-slate-400">
+          <KohraLogo size="lg" />
+          <p className="text-xs text-[var(--muted)]">
             Open access by default — no AWS account or credentials needed
           </p>
         </div>
 
-        {/* Prominent Guest Access */}
         <div className="space-y-2">
           <button
             type="button"
@@ -68,26 +67,28 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={() => handleGuest('dispatcher')}
-            className="w-full py-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-sm font-semibold text-teal-200 min-h-[44px]"
+            className="w-full kr-btn-secondary py-2.5 rounded-xl text-sm font-semibold min-h-[44px]"
           >
             Continue as Guest Dispatcher
           </button>
         </div>
 
-        <div className="flex items-center gap-3 text-xs text-slate-500">
-          <span className="flex-1 h-px bg-white/10" />
+        <div className="flex items-center gap-3 text-xs text-[var(--faint)]">
+          <span className="flex-1 h-px bg-[var(--border)]" />
           <span>or optional local account</span>
-          <span className="flex-1 h-px bg-white/10" />
+          <span className="flex-1 h-px bg-[var(--border)]" />
         </div>
 
-        <div className="flex gap-2 bg-slate-900/70 p-1 rounded-xl">
+        <div className="flex gap-2 bg-[var(--surface-2)] border border-[var(--border)] p-1 rounded-xl">
           {['login', 'signup'].map((m) => (
             <button
               key={m}
               type="button"
               onClick={() => setMode(m)}
               className={`flex-1 py-1.5 rounded-lg text-xs font-semibold capitalize ${
-                mode === m ? 'bg-teal-300 text-slate-950' : 'text-slate-300'
+                mode === m
+                  ? 'bg-[var(--primary)] text-[var(--on-primary)]'
+                  : 'text-[var(--muted)]'
               }`}
             >
               {m === 'login' ? 'Sign In' : 'Sign Up'}
@@ -103,7 +104,7 @@ export default function LoginPage() {
               placeholder="Full name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full bg-slate-950/70 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white"
+              className="w-full kr-input rounded-xl px-3 py-2.5 text-sm"
             />
           )}
           <input
@@ -112,7 +113,7 @@ export default function LoginPage() {
             placeholder="Email address"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="w-full bg-slate-950/70 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white"
+            className="w-full kr-input rounded-xl px-3 py-2.5 text-sm"
           />
           <input
             type="password"
@@ -121,23 +122,23 @@ export default function LoginPage() {
             placeholder="Password (min 6 chars)"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="w-full bg-slate-950/70 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white"
+            className="w-full kr-input rounded-xl px-3 py-2.5 text-sm"
           />
           {mode === 'signup' && (
             <select
               value={role}
               onChange={(e) => setRole(e.target.value)}
-              className="w-full bg-slate-950/70 border border-white/10 rounded-xl px-3 py-2.5 text-sm text-white"
+              className="w-full kr-input rounded-xl px-3 py-2.5 text-sm"
             >
               <option value="rider">Role: Rider</option>
               <option value="dispatcher">Role: Dispatcher</option>
             </select>
           )}
-          {error && <p className="text-xs text-rose-300">{error}</p>}
+          {error && <p className="text-xs text-[var(--danger)] font-semibold">{error}</p>}
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-sm font-semibold text-white min-h-[44px]"
+            className="w-full kr-btn-secondary py-2.5 rounded-xl text-sm font-semibold min-h-[44px]"
           >
             {loading ? 'Please wait...' : mode === 'login' ? 'Sign In' : 'Create Local Account'}
           </button>

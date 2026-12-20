@@ -13,12 +13,12 @@ export default class ErrorBoundary extends React.Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen aurora-bg flex items-center justify-center p-6 text-slate-100">
-          <div className="glass-card max-w-md w-full rounded-2xl p-6 space-y-4 border-rose-400/30">
-            <h1 className="font-display text-xl font-bold text-rose-300">
+        <div className="min-h-screen aurora-bg flex items-center justify-center p-6 text-[var(--text)]">
+          <div className="glass-card max-w-md w-full p-6 space-y-4">
+            <h1 className="font-display text-xl font-bold text-[var(--danger)]">
               Something went wrong
             </h1>
-            <p className="text-sm text-slate-300">{this.state.message}</p>
+            <p className="text-sm text-[var(--muted)]">{this.state.message}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}

@@ -20,10 +20,10 @@ export default function ApiDocsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <span className="text-xs uppercase tracking-widest text-teal-300 font-semibold">
+        <span className="text-xs uppercase tracking-widest text-[var(--muted)] font-semibold">
           Matches docs/openapi.yaml
         </span>
-        <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
+        <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--text)]">
           Kohra Run API Reference
         </h1>
       </div>
@@ -32,15 +32,17 @@ export default function ApiDocsPage() {
         {ENDPOINTS.map((ep) => (
           <div
             key={ep.path}
-            className="glass-card rounded-xl p-4 flex flex-wrap items-center justify-between gap-2 text-sm"
+            className="glass-card p-4 flex flex-wrap items-center justify-between gap-2 text-sm"
           >
             <div className="flex items-center gap-3">
-              <span className="px-2.5 py-0.5 rounded-lg bg-teal-300/15 text-teal-200 font-mono text-xs font-bold">
+              <span className="px-2.5 py-0.5 rounded-lg bg-[var(--primary)] text-[var(--on-primary)] font-mono text-xs font-bold">
                 {ep.method}
               </span>
-              <code className="text-white font-mono text-xs sm:text-sm">{ep.path}</code>
+              <code className="text-[var(--text)] font-mono text-xs sm:text-sm font-semibold">
+                {ep.path}
+              </code>
             </div>
-            <span className="text-xs text-slate-300">{ep.desc}</span>
+            <span className="text-xs text-[var(--muted)]">{ep.desc}</span>
           </div>
         ))}
       </div>
