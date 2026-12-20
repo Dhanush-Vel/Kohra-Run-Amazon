@@ -1046,12 +1046,35 @@ export default function LandingPage() {
                 <strong className="text-[var(--text)]">Hosted on Vercel:</strong> Every core
                 feature—route optimization, Open-Meteo forecasts, Time Machine, Fleet Dispatch,
                 Heatmap, and multilingual briefs (English, Tamil, Hindi)—runs live here using our
-                fast deterministic brief engine.
+                fast deterministic brief engine (<code className="text-xs font-mono">BRIEF_PROVIDER=template</code>).
               </p>
-              <p>
-                Full Strands Agents setup instructions and architecture details are available in our
-                GitHub repository.
-              </p>
+              <div className="rounded-2xl bg-[var(--surface-2)] border border-[var(--border)] p-4 space-y-2 text-xs">
+                <div className="font-bold text-[var(--text)]">
+                  Want to run full Strands Agents (Amazon Bedrock or Ollama)?
+                </div>
+                <ol className="list-decimal list-inside space-y-1.5 text-[var(--muted)]">
+                  <li>
+                    Clone the repository from the GitHub link at the bottom of the landing page.
+                  </li>
+                  <li>
+                    Install local AI dependencies:{' '}
+                    <code className="px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)] font-mono">
+                      pip install -r backend/requirements-local.txt
+                    </code>
+                  </li>
+                  <li>
+                    Set{' '}
+                    <code className="px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)] font-mono">
+                      BRIEF_PROVIDER=bedrock
+                    </code>{' '}
+                    (with AWS credentials) or{' '}
+                    <code className="px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)] font-mono">
+                      BRIEF_PROVIDER=ollama
+                    </code>
+                    .
+                  </li>
+                </ol>
+              </div>
             </div>
 
             <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
