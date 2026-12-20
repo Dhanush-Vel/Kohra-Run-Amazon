@@ -24,8 +24,9 @@ During winter mornings across Indian cities, dense fog (<200 m visibility) befor
 ## Screenshots
 
 Capture and place screenshots in `docs/screenshots/`:
-1. `docs/screenshots/landing.png` — Landing page & live 5-city fog widget
-2. `docs/screenshots/planner-hero.png` — Planner `Original: 3 in danger -> Optimized: 0` hero & dark map
+1. `docs/screenshots/landing.png` — Landing page, floating pill nav, bento features & live 5-city fog widget
+2. `docs/screenshots/signup.png` — Split Sign-Up / Login page
+3. `docs/screenshots/planner-hero.png` — Planner `Original: 3 in danger -> Optimized: 0` hero & light map
 3. `docs/screenshots/time-machine.png` — Time Machine replay & Safe Departure Finder
 4. `docs/screenshots/fleet.png` — Multi-rider Fleet Dispatch & leaderboard
 5. `docs/screenshots/heatmap.png` — Fog Risk Heatmap & multi-city chart
