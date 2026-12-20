@@ -11,7 +11,13 @@ from urllib.parse import parse_qs
 
 from nudge.handler import build_nudge_preview
 from plan.assistant import answer_question
-from plan.auth import login_user, require_login_enabled, signup_user, verify_token
+from plan.auth import (
+    ensure_user_from_token,
+    login_user,
+    require_login_enabled,
+    signup_user,
+    verify_token,
+)
 from plan.brief import generate_brief
 from plan.departure import find_safe_departures
 from plan.fleet import dispatch_fleet
@@ -24,6 +30,7 @@ from plan.db import (
     reset_local_data_sql,
 )
 from plan.planner import plan as compute_plan
+from plan.seed import ensure_demo_seeded
 from plan.store import delete_plan, get_plan, list_plans, save_plan
 from plan.weather import fetch_cities_fog_risk, fetch_forecast, geocode_city
 
@@ -66,7 +73,9 @@ def _extract_user(event: dict[str, Any]) -> dict[str, Any] | None:
     auth_header = headers.get("authorization", "")
     if auth_header.lower().startswith("bearer "):
         token = auth_header[7:].strip()
-        return verify_token(token)
+        payload = verify_token(token)
+        if payload:
+            return ensure_user_from_token(payload)
     return None
 
 
@@ -262,10 +271,15 @@ def _schedule_nudge(plan_data: dict[str, Any]) -> dict[str, Any]:
 
 def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]:
     """Route HTTP API requests for Kohra Run."""
+    ensure_demo_seeded(_simulated_fog_forecast, DISCLAIMER)
     req_ctx = event.get("requestContext", {}).get("http", {})
     method = req_ctx.get("method") or event.get("httpMethod", "POST")
     raw_full_path = req_ctx.get("path") or event.get("path", "/plan")
     raw_path, _, query_str = raw_full_path.partition("?")
+    if raw_path == "/api":
+        raw_path = "/"
+    elif raw_path.startswith("/api/"):
+        raw_path = raw_path[len("/api") :]
     query_params = parse_qs(query_str)
 
     if method == "OPTIONS":
@@ -278,7 +292,7 @@ def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]
             {
                 "status": "ok",
                 "service": "kohra-run",
-                "mode": "local",
+                "mode": "vercel" if os.environ.get("VERCEL") else "local",
                 "requireLogin": require_login_enabled(),
                 "briefProvider": os.environ.get("BRIEF_PROVIDER", "template"),
             },

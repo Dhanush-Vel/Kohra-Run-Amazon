@@ -14,7 +14,11 @@ _DEFAULT_DB_PATH = Path(__file__).resolve().parents[1] / ".kohra_local.db"
 
 def get_db_path() -> Path:
     custom = os.environ.get("KOHRA_DB_PATH", "").strip()
-    return Path(custom) if custom else _DEFAULT_DB_PATH
+    if custom:
+        return Path(custom)
+    if os.environ.get("VERCEL"):
+        return Path("/tmp/.kohra_local.db")
+    return _DEFAULT_DB_PATH
 
 
 def _connect() -> sqlite3.Connection:
