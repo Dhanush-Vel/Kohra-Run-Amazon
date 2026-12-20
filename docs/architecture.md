@@ -2,10 +2,11 @@
 
 ```mermaid
 flowchart LR
-  Rider["Rider / Dispatcher Browser (Runs Locally / Amplify)"] -->|"POST /plan, GET /plan/{id}, POST /nudge"| LocalAPI["local_server.py (Runs Locally) / API Gateway + Lambda (AWS)"]
-  LocalAPI -->|"Hourly visibility & temp"| OpenMeteo["Open-Meteo API (Live) / Demo Fog Curve"]
-  LocalAPI -->|"Pure route risk + 2-opt"| Planner["planner.py (Runs Locally & Lambda)"]
-  LocalAPI -->|"Strands Agents SDK (BRIEF_PROVIDER)"| Brief["Template / Ollama (Local) or Bedrock (AWS)"]
-  LocalAPI -->|"Save / Get planId"| Store["Local JSON + Memory (Local) / DynamoDB (AWS)"]
-  LocalAPI -->|"Optional ENABLE_NUDGES=true"| Nudge["Simulated Preview (Local) / EventBridge + SNS (AWS)"]
+  Rider["React + Vite + Leaflet PWA (Runs locally now / Amplify Hosting design)"] -->|"HTTP JSON"| API["local_server.py (Runs locally now) / API Gateway + Lambda (AWS deployment design)"]
+  API -->|"Hourly visibility & geocoding"| OpenMeteo["Open-Meteo Forecast & Geocoding API (Live)"]
+  API -->|"Pure route risk + 2-opt, Departure, Fleet"| Planner["planner.py, departure.py, fleet.py (Runs locally now)"]
+  API -->|"Strands Agents SDK (BRIEF_PROVIDER)"| Brief["Template / Ollama (Runs locally now) / Amazon Bedrock (AWS deployment design)"]
+  API -->|"Plans, Users, Alerts, Check-ins"| Store["SQLite .kohra_local.db (Runs locally now) / DynamoDB (AWS deployment design)"]
+  API -->|"Optional Auth"| Auth["Salted scrypt + HMAC (Runs locally now) / Amazon Cognito (AWS deployment design)"]
+  API -->|"Nudges & SOS (ENABLE_NUDGES)"| Nudge["Simulated Preview (Runs locally now) / EventBridge Scheduler + SNS (AWS deployment design)"]
 ```
