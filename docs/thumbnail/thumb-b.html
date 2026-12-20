@@ -9,6 +9,12 @@
   font-weight: 100 900;
   font-style: normal;
 }
+@font-face {
+  font-family: 'Instrument Serif';
+  src: url('../../frontend/node_modules/@fontsource/instrument-serif/files/instrument-serif-latin-400-italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+}
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   width: 1280px;
@@ -124,16 +130,48 @@ body {
   height: 74px;
   z-index: 4;
 }
-.wordmark {
+.brand-lockup {
   position: absolute;
-  bottom: 42px;
+  bottom: 40px;
   left: 64px;
-  font-size: 32px;
-  font-weight: 800;
-  letter-spacing: -0.03em;
-  color: #1B274A;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(255, 255, 255, 0.90);
+  backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(27, 39, 74, 0.14);
+  border-radius: 18px;
+  padding: 10px 18px;
+  box-shadow: 0 12px 28px -12px rgba(27, 39, 74, 0.25);
+  z-index: 4;
 }
-.wordmark span { font-style: italic; font-weight: 700; }
+.brand-lockup svg { width: 44px; height: 44px; flex: none; }
+.brand-text { display: flex; flex-direction: column; line-height: 1; }
+.brand-name {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: #1B274A;
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+.brand-name .run {
+  font-family: 'Instrument Serif', Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: 31px;
+  color: #C25E00;
+  letter-spacing: 0;
+}
+.brand-sub {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #4A5576;
+  margin-top: 3px;
+}
 .tech-note {
   position: absolute;
   bottom: 92px;
@@ -172,7 +210,19 @@ body {
     </div>
   </div>
 
-  <div class="wordmark">kohra <span>run</span></div>
+  <div class="brand-lockup">
+    <svg viewBox="0 0 40 40" aria-hidden="true">
+      <rect x="1" y="1" width="38" height="38" rx="11" fill="#1B274A" stroke="rgba(27,39,74,0.18)" stroke-width="1.5"/>
+      <path d="M7 23.5c4.5-2.2 8.5 1.8 13 0s8.5-2.2 13 0" fill="none" stroke="#E7D7BA" stroke-width="2.2" stroke-linecap="round" opacity="0.5"/>
+      <path d="M8 29c4-1.8 8 1.5 12 0s8-1.8 12 0" fill="none" stroke="#E7D7BA" stroke-width="2.2" stroke-linecap="round" opacity="0.85"/>
+      <path d="M10 19L18.5 11.5L23.5 16.5L30.5 9.5" fill="none" stroke="#F38C2B" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="30.5" cy="9.5" r="2.6" fill="#F38C2B"/>
+    </svg>
+    <div class="brand-text">
+      <div class="brand-name"><span>kohra</span><span class="run">run</span></div>
+      <div class="brand-sub">Fog-Safe Dispatch</div>
+    </div>
+  </div>
   <div class="tech-note">AWS Strands Agents + SAM</div>
 </body>
 </html>
