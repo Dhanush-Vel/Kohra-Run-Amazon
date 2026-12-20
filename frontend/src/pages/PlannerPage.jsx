@@ -12,6 +12,9 @@ import {
   ThermometerSnowflake,
   Trash2,
   TrendingDown,
+  Volume2,
+  ShieldAlert,
+  CheckSquare,
 } from 'lucide-react'
 import { api } from '../api/client'
 import { CITY_SAMPLES } from '../data/samples'
@@ -68,6 +71,13 @@ export default function PlannerPage() {
   const [mapMode, setMapMode] = useState('both')
   const [nudgeLoading, setNudgeLoading] = useState(false)
   const [nudgePreview, setNudgePreview] = useState(null)
+  const [gearChecks, setGearChecks] = useState({
+    vest: true,
+    fogLamps: true,
+    visor: false,
+    thermals: false,
+  })
+  const [checkinStatus, setCheckinStatus] = useState('ok')
 
   const searchInputRef = useRef(null)
   const origDangerAnim = useAnimatedNumber(result?.original?.stopsInDanger ?? 0)
@@ -198,6 +208,57 @@ export default function PlannerPage() {
       pushToast(err.message, 'error')
     } finally {
       setNudgeLoading(false)
+    }
+  }
+
+  const handleVoiceBrief = () => {
+    if (!result?.brief || !('speechSynthesis' in window)) {
+      pushToast('Browser speech synthesis unavailable on this device', 'error')
+      return
+    }
+    window.speechSynthesis.cancel()
+    const utter = new SpeechSynthesisUtterance(result.brief)
+    const langMap = { en: 'en-IN', ta: 'ta-IN', hi: 'hi-IN' }
+    utter.lang = langMap[language] || 'en-IN'
+    const voices = window.speechSynthesis.getVoices()
+    const match = voices.find((v) => v.lang.toLowerCase().startsWith(language))
+    if (match) utter.voice = match
+    window.speechSynthesis.speak(utter)
+    pushToast(
+      match ? `Reading brief (${match.lang})` : `Reading brief (default voice; ${language} voice not installed)`,
+      'info',
+    )
+  }
+
+  const handleSafetyCheckin = async (status) => {
+    setCheckinStatus(status)
+    try {
+      const res = await api.postCheckin({
+        riderName: 'Guest Rider',
+        planId: result?.planId,
+        city,
+        status,
+      })
+      if (status === 'sos') {
+        pushToast('SIMULATED SOS alert logged in Alerts Center (not real emergency dispatch)', 'error')
+      } else if (status === 'missed') {
+        pushToast('Simulated missed check-in alert created', 'info')
+      } else {
+        pushToast('Rider check-in recorded!', 'success')
+      }
+      if (res.alert) {
+        setNudgePreview({
+          simulated: true,
+          reason: 'Simulated Rider Safety Alert',
+          preview: {
+            subject: res.alert.title,
+            body: res.alert.message,
+            channel: res.alert.channel,
+          },
+        })
+      }
+    } catch (err) {
+      pushToast(err.message, 'error')
     }
   }
 
@@ -550,13 +611,79 @@ export default function PlannerPage() {
                 <div className="glass-card rounded-2xl p-4 space-y-2 border-teal-300/20">
                   <div className="flex items-center justify-between">
                     <h3 className="font-display text-base font-bold text-white">Rider Brief</h3>
-                    <span className="text-xs px-2.5 py-0.5 rounded-full bg-white/10 text-teal-200">
-                      Provider: {result.briefSource}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleVoiceBrief}
+                        className="px-2.5 py-1 rounded-lg bg-teal-300/15 hover:bg-teal-300/25 text-teal-200 text-xs font-semibold flex items-center gap-1"
+                      >
+                        <Volume2 className="w-3.5 h-3.5" /> Listen
+                      </button>
+                      <span className="text-xs px-2.5 py-0.5 rounded-full bg-white/10 text-teal-200">
+                        {result.briefSource}
+                      </span>
+                    </div>
                   </div>
                   <p className="text-sm text-slate-100 whitespace-pre-line leading-relaxed">
                     {result.brief}
                   </p>
+                </div>
+
+                {/* Rider Safety Center & Check-In / SOS */}
+                <div className="glass-card rounded-2xl p-4 space-y-3 border-white/10">
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-display text-sm font-bold text-white flex items-center gap-2">
+                      <CheckSquare className="w-4 h-4 text-teal-300" /> Rider Safety Center (Simulated)
+                    </h3>
+                    <span className="text-[11px] text-slate-400">
+                      Cold stress: {result.hourlyForecast?.[0]?.tempC < 10 ? 'High' : 'Moderate'}
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    {[
+                      ['vest', 'High-visibility vest'],
+                      ['fogLamps', 'Dipped fog lamps'],
+                      ['visor', 'Anti-fog visor'],
+                      ['thermals', 'Thermal layer'],
+                    ].map(([k, lbl]) => (
+                      <label key={k} className="flex items-center gap-2 text-slate-300 cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={gearChecks[k]}
+                          onChange={(e) => setGearChecks((g) => ({ ...g, [k]: e.target.checked }))}
+                          className="accent-teal-300"
+                        />
+                        {lbl}
+                      </label>
+                    ))}
+                  </div>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    <button
+                      type="button"
+                      onClick={() => handleSafetyCheckin('ok')}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-semibold ${
+                        checkinStatus === 'ok'
+                          ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/40'
+                          : 'bg-white/5 text-slate-300'
+                      }`}
+                    >
+                      Check In OK
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSafetyCheckin('missed')}
+                      className="px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-200 border border-amber-400/30 text-xs font-semibold"
+                    >
+                      Simulate Missed Check-In
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSafetyCheckin('sos')}
+                      className="px-3 py-1.5 rounded-xl bg-rose-500/25 hover:bg-rose-500/35 text-rose-100 border border-rose-400/50 text-xs font-bold flex items-center gap-1"
+                    >
+                      <ShieldAlert className="w-3.5 h-3.5" /> Simulated SOS
+                    </button>
+                  </div>
                 </div>
                 {result.warmBreak && (
                   <div className="glass-card rounded-2xl p-4 border-teal-400/30 text-sm text-teal-100 flex gap-3">

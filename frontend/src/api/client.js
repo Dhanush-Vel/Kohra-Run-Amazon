@@ -36,4 +36,10 @@ export const api = {
   postCheckin: (payload) =>
     request('/checkins', { method: 'POST', body: JSON.stringify(payload) }),
   resetLocalData: () => request('/settings/reset', { method: 'POST', body: '{}' }),
+  departureFinder: (payload) =>
+    request('/departure-finder', { method: 'POST', body: JSON.stringify(payload) }),
+  fleetDispatch: (payload) =>
+    request('/fleet', { method: 'POST', body: JSON.stringify(payload) }),
+  askAssistant: (payload) =>
+    request('/assistant', { method: 'POST', body: JSON.stringify(payload) }),
 }

@@ -10,8 +10,11 @@ from typing import Any
 from urllib.parse import parse_qs
 
 from nudge.handler import build_nudge_preview
+from plan.assistant import answer_question
 from plan.auth import login_user, require_login_enabled, signup_user, verify_token
 from plan.brief import generate_brief
+from plan.departure import find_safe_departures
+from plan.fleet import dispatch_fleet
 from plan.db import (
     add_alert_sql,
     add_checkin_sql,
@@ -425,6 +428,55 @@ def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]
     if method == "POST" and raw_path == "/settings/reset":
         reset_local_data_sql()
         return _response(200, {"reset": True})
+
+    if method == "POST" and raw_path == "/departure-finder":
+        body = _parse_body(event)
+        if body is None:
+            return _response(400, {"error": "Invalid JSON body"})
+        stops = body.get("stops") or []
+        depot = body.get("depot") or {"lat": 13.0827, "lng": 80.2707}
+        start_time = body.get("startTime", "2026-12-20T06:00:00+05:30")
+        forecast = (
+            _simulated_fog_forecast(start_time)
+            if body.get("simulateFog", True)
+            else fetch_forecast(depot["lat"], depot["lng"], start_time)
+        )
+        return _response(200, find_safe_departures(stops, forecast, start_time, depot))
+
+    if method == "POST" and raw_path == "/fleet":
+        body = _parse_body(event)
+        if body is None:
+            return _response(400, {"error": "Invalid JSON body"})
+        stops = body.get("stops") or []
+        depot = body.get("depot") or {"lat": 13.0827, "lng": 80.2707}
+        start_time = body.get("startTime", "2026-12-20T06:00:00+05:30")
+        num_riders = int(body.get("numRiders", 3))
+        custom_assignments = body.get("assignments")
+        forecast = (
+            _simulated_fog_forecast(start_time)
+            if body.get("simulateFog", True)
+            else fetch_forecast(depot["lat"], depot["lng"], start_time)
+        )
+        return _response(
+            200,
+            dispatch_fleet(
+                stops,
+                forecast,
+                start_time,
+                depot,
+                num_riders=num_riders,
+                custom_assignments=custom_assignments,
+            ),
+        )
+
+    if method == "POST" and raw_path == "/assistant":
+        body = _parse_body(event)
+        if body is None:
+            return _response(400, {"error": "Invalid JSON body"})
+        plan_ctx = body.get("planContext")
+        if not plan_ctx and body.get("planId"):
+            plan_ctx = get_plan(str(body["planId"]))
+        return _response(200, answer_question(str(body.get("question", "")), plan_ctx))
 
     # Plan CRUD & Nudge
     path_params = event.get("pathParameters") or {}
