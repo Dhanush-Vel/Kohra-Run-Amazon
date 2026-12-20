@@ -158,6 +158,18 @@ const FAQS = [
     q: 'What parts are simulated?',
     a: 'Delivery stops, fleet riders, customer ETA tracking, SNS email/SOS previews, and the optional "Demo fog scenario" morning visibility curve are simulated.',
   },
+  {
+    q: 'How does Kohra Run use AWS open-source and cloud services?',
+    a: 'Kohra Run uses the AWS open-source Strands Agents SDK for rider briefs and ships with a complete AWS SAM template (template.yaml) defining Lambda, API Gateway HTTP API, DynamoDB, Cognito, EventBridge Scheduler, SNS, and Amplify Hosting.',
+  },
+  {
+    q: 'What happens if Amazon Bedrock or Open-Meteo is unavailable?',
+    a: 'If Bedrock times out (8 s) or is unconfigured locally, brief generation automatically falls back to deterministic English, Tamil, or Hindi templates. If live weather has no fog or is offline, the labeled Demo fog scenario keeps routing functional.',
+  },
+  {
+    q: 'Can dispatchers manage multi-rider fleets and delivery time windows?',
+    a: 'Yes. Fleet Dispatch clusters 12–30 stops across up to 6 riders with drag-and-drop reassignment, while the planner respects time windows as soft constraints and reports any late arrivals.',
+  },
 ]
 
 function computeInteractiveRisk(visM) {
@@ -679,7 +691,7 @@ export default function LandingPage() {
           </div>
         </motion.section>
 
-        {/* 8. FAQ ACCORDION */}
+        {/* 8. FAQ ACCORDION + RIGHT BRAND SHOWCASE */}
         <motion.section
           id="faq"
           {...reveal}
@@ -689,24 +701,119 @@ export default function LandingPage() {
             <p className="kr-eyebrow">FAQ</p>
             <h2 className="text-[var(--text)]">Common questions</h2>
           </div>
-          <div className="space-y-2.5 max-w-3xl">
-            {FAQS.map((item, idx) => (
-              <div key={item.q} className="kohra-card overflow-hidden">
-                <button
-                  type="button"
-                  onClick={() => setOpenFaq(openFaq === idx ? -1 : idx)}
-                  className="w-full px-5 py-4 text-left flex items-center justify-between font-semibold text-[var(--text)]"
-                >
-                  <span>{item.q}</span>
-                  <ChevronDown
-                    className={`w-4 h-4 shrink-0 transition ${openFaq === idx ? 'rotate-180' : ''}`}
-                  />
-                </button>
-                {openFaq === idx && (
-                  <div className="px-5 pb-4 text-sm text-[var(--muted)]">{item.a}</div>
-                )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-7 space-y-2.5">
+              {FAQS.map((item, idx) => (
+                <div key={item.q} className="kohra-card overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaq(openFaq === idx ? -1 : idx)}
+                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-3 font-semibold text-[var(--text)]"
+                  >
+                    <span>{item.q}</span>
+                    <ChevronDown
+                      className={`w-4 h-4 shrink-0 transition ${openFaq === idx ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+                  {openFaq === idx && (
+                    <div className="px-5 pb-4 text-sm text-[var(--muted)]">{item.a}</div>
+                  )}
+                </div>
+              ))}
+            </div>
+
+            {/* Right Empty Space: Big Shining Brand Showcase */}
+            <div className="lg:col-span-5 lg:sticky lg:top-24">
+              <div className="relative overflow-hidden rounded-[24px] bg-[#1B274A] text-[#F6EEDD] p-8 sm:p-10 text-center space-y-6 shadow-xl border border-[#E7D7BA]/20">
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-16 -right-16 w-56 h-56 rounded-full bg-[#F38C2B]/25 blur-3xl"
+                />
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -bottom-20 -left-16 w-56 h-56 rounded-full bg-[#E7D7BA]/15 blur-3xl"
+                />
+
+                {/* Big Shining Emblem */}
+                <div className="relative z-10 flex flex-col items-center space-y-4">
+                  <div className="relative inline-flex p-2 rounded-3xl bg-white/5 ring-1 ring-[#F38C2B]/40 shadow-[0_0_40px_-8px_rgba(243,140,43,0.65)]">
+                    <svg viewBox="0 0 40 40" className="w-20 h-20 sm:w-24 sm:h-24" aria-hidden="true">
+                      <rect
+                        x="1"
+                        y="1"
+                        width="38"
+                        height="38"
+                        rx="11"
+                        fill="#1B274A"
+                        stroke="rgba(231,215,186,0.35)"
+                        strokeWidth="1.2"
+                      />
+                      <path
+                        d="M7 23.5c4.5-2.2 8.5 1.8 13 0s8.5-2.2 13 0"
+                        fill="none"
+                        stroke="#E7D7BA"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        opacity="0.55"
+                      />
+                      <path
+                        d="M8 29c4-1.8 8 1.5 12 0s8-1.8 12 0"
+                        fill="none"
+                        stroke="#E7D7BA"
+                        strokeWidth="2.2"
+                        strokeLinecap="round"
+                        opacity="0.9"
+                      />
+                      <path
+                        d="M10 19L18.5 11.5L23.5 16.5L30.5 9.5"
+                        fill="none"
+                        stroke="#F38C2B"
+                        strokeWidth="2.8"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                      <circle cx="30.5" cy="9.5" r="2.8" fill="#FF9900" />
+                    </svg>
+                  </div>
+
+                  <div className="space-y-1">
+                    <div className="font-display text-3xl sm:text-4xl font-extrabold tracking-[-0.04em] text-white flex items-baseline justify-center gap-1.5">
+                      <span>kohra</span>
+                      <span className="font-serif italic font-normal text-[#F38C2B] text-4xl sm:text-[42px] tracking-normal">
+                        run
+                      </span>
+                    </div>
+                    <p className="text-[11px] uppercase tracking-[0.22em] font-semibold text-[#E7D7BA]/80">
+                      Fog-Safe Last-Mile Dispatch
+                    </p>
+                  </div>
+
+                  <p className="text-sm text-[#E7D7BA] max-w-xs leading-relaxed">
+                    Built for WinterHacks 2026 to help delivery riders navigate winter morning fog
+                    with visibility-first routing and multilingual AI briefs.
+                  </p>
+
+                  <div className="flex flex-wrap justify-center gap-2 pt-1">
+                    {['Strands Agents', 'AWS SAM', 'Open-Meteo', 'EN · தமிழ் · हिन्दी'].map((tag) => (
+                      <span
+                        key={tag}
+                        className="px-2.5 py-1 rounded-full bg-white/10 border border-white/10 text-[11px] font-semibold text-[#E7D7BA]"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+
+                  <Link
+                    to="/app/planner"
+                    className="aurora-btn w-full py-3 rounded-full text-sm font-semibold shadow-lg inline-flex items-center justify-center gap-2 mt-2"
+                  >
+                    Try the Planner <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
               </div>
-            ))}
+            </div>
           </div>
         </motion.section>
 
