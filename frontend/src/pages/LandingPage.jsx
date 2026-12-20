@@ -1,81 +1,192 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { motion } from 'framer-motion'
+import { motion, useReducedMotion } from 'framer-motion'
 import {
   ArrowRight,
-  CloudFog,
-  Clock,
-  Users,
-  Flame,
-  MessageSquare,
-  ShieldCheck,
+  BarChart3,
+  Bell,
   ChevronDown,
+  Clock,
+  CloudFog,
   ExternalLink,
-  Moon,
-  Sun,
+  FileText,
+  Flame,
+  History,
+  Menu,
+  MessageSquare,
+  PackageCheck,
+  Settings,
+  ShieldAlert,
+  Sparkles,
+  TrendingDown,
+  Users,
+  Volume2,
+  X,
 } from 'lucide-react'
 import { api } from '../api/client'
-import { useTheme } from '../context/ThemeContext'
+import { CITY_SAMPLES } from '../data/samples'
 import KohraLogo from '../components/KohraLogo'
 
-const FEATURES = [
+const NAV_ITEMS = [
+  { id: 'hero', label: 'Home' },
+  { id: 'features', label: 'Features' },
+  { id: 'how-it-works', label: 'How it works' },
+  { id: 'live-fog', label: 'Live fog' },
+  { id: 'faq', label: 'FAQ' },
+]
+
+const BENTO_FEATURES = [
   {
-    title: 'Fog-Aware Route Planner',
-    desc: 'Re-sequences highway & open-road stops out of <200 m fog hours.',
+    title: 'Fog-aware route planner',
+    desc: 'Re-sequences 8–12 stops by hourly visibility and road type across 8 Indian cities plus Open-Meteo city search.',
     to: '/app/planner',
     icon: CloudFog,
+    tone: 'navy',
+    featured: true,
   },
   {
-    title: 'Route Time Machine',
-    desc: 'Scrub hour-by-hour as the rider moves and fog lifts across the city.',
+    title: 'Original vs Optimized comparison',
+    desc: 'Side-by-side stop ETAs with animated danger counts and percentage risk reduction.',
+    to: '/app/planner',
+    icon: TrendingDown,
+    tone: 'sandal',
+    featured: true,
+  },
+  {
+    title: 'Live Open-Meteo & visibility chart',
+    desc: 'Hourly visibility area chart highlighting the <200 m danger band and stop ETAs.',
+    to: '/app/planner',
+    icon: Sparkles,
+    tone: 'orange',
+    featured: true,
+  },
+  {
+    title: 'Multilingual brief & voice',
+    desc: 'Rider brief in English, Tamil, and Hindi via Strands Agents (template fallback) with browser voice playback.',
+    to: '/app/planner',
+    icon: Volume2,
+    tone: 'white',
+  },
+  {
+    title: 'Time Machine',
+    desc: 'Animated day replay with a fog overlay scrubbing rider progress hour by hour.',
     to: '/app/time-machine',
     icon: Clock,
+    tone: 'white',
   },
   {
-    title: 'Multi-Rider Fleet Dispatch',
-    desc: 'Balance 12–30 stops across up to 6 riders with lowest fog exposure.',
+    title: 'Safe Departure Finder',
+    desc: 'Simulates 04:00–12:00 in 15-minute steps to recommend the safest departure window.',
+    to: '/app/time-machine',
+    icon: Sparkles,
+    tone: 'sandal',
+  },
+  {
+    title: 'Fleet dispatch',
+    desc: 'Split 12–30 stops across up to 6 riders with drag-and-drop reassignment and leaderboard.',
     to: '/app/fleet',
     icon: Users,
+    tone: 'white',
   },
   {
-    title: 'Fog Risk Heatmap',
-    desc: 'City-wide visibility grid and 24-hour multi-city comparison.',
+    title: 'Fog risk heatmap',
+    desc: 'Interpolated city visibility grid and 24-hour multi-city morning comparison.',
     to: '/app/heatmap',
     icon: Flame,
+    tone: 'white',
   },
   {
-    title: 'Ask Kohra Assistant',
-    desc: 'Strands-powered Q&A with deterministic evidence lookup.',
+    title: 'Check-in & SOS (simulated)',
+    desc: 'Rider check-ins, missed check-in warnings, SOS simulation, and dispatcher alert center.',
+    to: '/app/history',
+    icon: Bell,
+    tone: 'white',
+  },
+  {
+    title: 'Ask Kohra assistant',
+    desc: 'Chat Q&A backed by deterministic route evidence tools.',
     to: '/app/assistant',
     icon: MessageSquare,
+    tone: 'sandal',
   },
   {
-    title: 'Rider Safety & Check-In',
-    desc: 'Winter gear advisor, cold-stress meter, and simulated SOS alerts.',
-    to: '/app/planner',
-    icon: ShieldCheck,
+    title: 'History, exports & rider link',
+    desc: 'Compare saved plans, export CSV or print reports, and share a read-only rider view.',
+    to: '/app/history',
+    icon: History,
+    tone: 'white',
+  },
+  {
+    title: 'Customer ETA page (simulated)',
+    desc: 'Public tracking page showing fog-adjusted delivery arrival windows.',
+    to: '/app/history',
+    icon: PackageCheck,
+    tone: 'white',
+  },
+  {
+    title: 'Analytics, settings, PWA & OpenAPI',
+    desc: 'Season metrics, custom risk cutoffs, offline PWA shell, Ctrl+K jump, and API docs.',
+    to: '/app/analytics',
+    icon: BarChart3,
+    tone: 'white',
   },
 ]
 
 const FAQS = [
   {
-    q: 'Does Kohra Run require an AWS account to run locally?',
-    a: 'No. Everything runs 100% locally on Windows using local_server.py, SQLite, Open-Meteo, and Strands template/Ollama fallbacks. A full SAM template.yaml is included for AWS deployment.',
+    q: 'Is the weather and order data real?',
+    a: 'Hourly weather forecasts come live from Open-Meteo. All delivery stops, riders, orders, and alerts are simulated for demonstration.',
   },
   {
-    q: 'Are the delivery orders and safety alerts real?',
-    a: 'No. All orders, riders, and SOS/SNS alerts are simulated for demonstration. Kohra Run is a decision aid only, not a safety guarantee, and is not affiliated with Amazon.',
+    q: 'Is Kohra Run affiliated with Amazon?',
+    a: 'No. Kohra Run is an independent hackathon project built for WinterHacks 2026 and is not affiliated with Amazon.',
   },
   {
-    q: 'How does the 3 -> 0 fog reduction work?',
-    a: 'The planner scores each stop at its ETA (visibilityFactor * roadWeight + coldFactor) and shifts highway/open-road stops into clearer hours while scheduling dense clusters or later windows first.',
+    q: 'How is stop risk calculated?',
+    a: 'Each stop is scored at its ETA using risk = visibilityFactor * roadWeight + coldFactor, with slower travel multipliers under 500 m and 200 m visibility.',
+  },
+  {
+    q: 'Does it work offline?',
+    a: 'Yes. The app ships with a PWA service worker for the app shell, offline @fontsource fonts, local SQLite storage, and deterministic template briefs.',
+  },
+  {
+    q: 'Is it free to run locally?',
+    a: 'Yes. Everything runs 100% locally on Windows with no AWS account or paid API keys required.',
+  },
+  {
+    q: 'What parts are simulated?',
+    a: 'Delivery stops, fleet riders, customer ETA tracking, SNS email/SOS previews, and the optional "Demo fog scenario" morning visibility curve are simulated.',
   },
 ]
 
+function computeInteractiveRisk(visM) {
+  const stops = CITY_SAMPLES.Chennai.stops
+  const visFactor = visM < 200 ? 1.0 : visM < 500 ? 0.6 : visM < 1000 ? 0.3 : 0
+  const weights = { highway: 1.5, open_road: 1.2, dense_cluster: 0.6 }
+  // First 3 stops in Original fall into early morning fog; Optimized shifts highway/open_road past clearing
+  const origDanger = visM < 200 ? 3 : 0
+  const optDanger = 0
+  const origRisk = stops
+    .slice(0, 3)
+    .reduce((sum, s) => sum + visFactor * (weights[s.roadType] || 1.2), 0)
+  const optRisk = stops
+    .slice(3, 6)
+    .reduce((sum, s) => sum + (visM < 200 ? 0.3 : visFactor * 0.4) * (weights[s.roadType] || 1.0), 0)
+  return {
+    origDanger,
+    optDanger,
+    origRisk: origRisk.toFixed(1),
+    optRisk: optRisk.toFixed(1),
+  }
+}
+
 export default function LandingPage() {
-  const { theme, toggleTheme } = useTheme()
+  const reduce = useReducedMotion()
   const [cities, setCities] = useState([])
   const [openFaq, setOpenFaq] = useState(0)
+  const [activeNav, setActiveNav] = useState('hero')
+  const [mobileMenu, setMobileMenu] = useState(false)
+  const [fogSliderM, setFogSliderM] = useState(150)
 
   useEffect(() => {
     api
@@ -84,221 +195,496 @@ export default function LandingPage() {
       .catch(() => {})
   }, [])
 
+  useEffect(() => {
+    const onScroll = () => {
+      for (const item of [...NAV_ITEMS].reverse()) {
+        const el = document.getElementById(item.id)
+        if (el && el.getBoundingClientRect().top <= 160) {
+          setActiveNav(item.id)
+          break
+        }
+      }
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
+  const simMetrics = useMemo(() => computeInteractiveRisk(fogSliderM), [fogSliderM])
+
+  const reveal = reduce
+    ? {}
+    : {
+        initial: { opacity: 0, y: 18 },
+        whileInView: { opacity: 1, y: 0 },
+        viewport: { once: true, amount: 0.15 },
+        transition: { duration: 0.45 },
+      }
+
+  const scrollTo = (id) => {
+    setMobileMenu(false)
+    document.getElementById(id)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' })
+  }
+
   return (
     <div className="kohra-sandal-bg min-h-screen relative overflow-x-hidden">
-      {/* Top Bar: Logo left, Floating Pill Nav center, Status & Theme right */}
-      <header className="max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-3 flex flex-wrap items-center justify-between gap-3">
-        <Link to="/" aria-label="Kohra Run Home">
-          <KohraLogo />
-        </Link>
+      {/* Sticky Floating Header */}
+      <header className="sticky top-3 z-40 px-4">
+        <div className="kr-container kr-topbar rounded-full px-4 py-2 flex items-center justify-between gap-3">
+          <Link to="/" aria-label="Kohra Run Home" className="shrink-0">
+            <KohraLogo />
+          </Link>
 
-        <nav
-          aria-label="Landing navigation"
-          className="flex items-center gap-1 rounded-full bg-[var(--surface)] border border-[var(--border)] px-2 py-1 shadow-sm"
-        >
-          <Link
-            to="/"
-            className="px-3 py-1 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--on-primary)]"
-          >
-            Home
-          </Link>
-          <Link
-            to="/app/planner"
-            className="px-3 py-1 rounded-full text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)]"
-          >
-            Planner
-          </Link>
-          <Link
-            to="/app/time-machine"
-            className="px-3 py-1 rounded-full text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] hidden sm:inline-block"
-          >
-            Time Machine
-          </Link>
-          <Link
-            to="/app/fleet"
-            className="px-3 py-1 rounded-full text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] hidden sm:inline-block"
-          >
-            Fleet
-          </Link>
-        </nav>
+          {/* Center Floating Pill Nav (Desktop) */}
+          <nav aria-label="Landing navigation" className="hidden md:flex items-center gap-1">
+            {NAV_ITEMS.map((item) => {
+              const active = activeNav === item.id
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => scrollTo(item.id)}
+                  className={`relative px-3.5 py-1.5 rounded-full text-sm font-semibold transition ${
+                    active ? 'text-[var(--on-primary)]' : 'text-[var(--muted)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="landing-nav-pill"
+                      className="absolute inset-0 rounded-full bg-[var(--primary)] -z-10"
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+                    />
+                  )}
+                  {item.label}
+                </button>
+              )
+            })}
+          </nav>
 
-        <div className="flex items-center gap-2 text-[10px] sm:text-[11px] uppercase tracking-[0.12em] font-semibold text-[var(--text)]">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)] px-3 py-1.5 shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
-            OPEN-METEO &middot; LOCAL
-          </span>
-          <button
-            type="button"
-            onClick={toggleTheme}
-            aria-label={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
-            className="p-2 rounded-full bg-[var(--surface)] border border-[var(--border)] text-[var(--text)] shadow-sm"
-          >
-            {theme === 'light' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
-          </button>
+          {/* Right: Single Primary Button + Mobile Menu Trigger */}
+          <div className="flex items-center gap-2">
+            <Link
+              to="/signup"
+              className="hidden sm:inline-flex aurora-btn px-5 py-2 rounded-full text-sm font-semibold shadow-sm"
+            >
+              Sign up
+            </Link>
+            <button
+              type="button"
+              onClick={() => setMobileMenu((m) => !m)}
+              aria-label="Toggle navigation menu"
+              className="md:hidden p-2 rounded-full text-[var(--text)] hover:bg-[var(--surface-2)] min-w-[44px] min-h-[44px] flex items-center justify-center"
+            >
+              {mobileMenu ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            </button>
+          </div>
         </div>
+
+        {/* Mobile Menu Sheet */}
+        {mobileMenu && (
+          <div className="md:hidden mt-2 glass-card p-4 space-y-2 max-w-md mx-auto">
+            {NAV_ITEMS.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => scrollTo(item.id)}
+                className="w-full text-left px-4 py-2.5 rounded-xl text-sm font-semibold text-[var(--text)] hover:bg-[var(--surface-2)]"
+              >
+                {item.label}
+              </button>
+            ))}
+            <Link
+              to="/signup"
+              className="block text-center aurora-btn w-full py-2.5 rounded-xl text-sm font-semibold"
+            >
+              Sign up
+            </Link>
+          </div>
+        )}
       </header>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-16">
-        {/* Hero */}
-        <motion.section
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45 }}
-          className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center"
-        >
-          <div className="lg:col-span-7 space-y-6">
-            <p className="text-[11px] uppercase tracking-[0.18em] font-semibold text-[var(--muted)]">
-              WINTER LAST-MILE DISPATCH / INDIA
-            </p>
-            <h1 className="font-display text-5xl sm:text-6xl font-extrabold text-[var(--text)] leading-[0.98] tracking-tight">
-              fog-safe routes,
-              <br />
-              clearer mornings.
-            </h1>
-            <p className="font-serif italic text-xl sm:text-2xl text-[var(--muted)] max-w-lg leading-snug">
-              We re-sequence winter deliveries around hourly visibility forecasts so riders stay off
-              fog-bound highways.
-            </p>
+      <main className="kr-container px-4 sm:px-6">
+        {/* 1. HERO */}
+        <section id="hero" className="py-16 lg:py-24 scroll-mt-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-7 space-y-6">
+              <p className="kr-eyebrow">Winter Last-Mile Dispatch &middot; India</p>
+              <h1 className="text-[var(--text)]">
+                Fog-safe routes,{' '}
+                <em className="font-serif italic font-normal text-[var(--accent)]">clearer</em>{' '}
+                mornings.
+              </h1>
+              <p className="text-base sm:text-[17px] text-[var(--muted)] max-w-[62ch]">
+                Kohra Run pairs hourly visibility forecasts with risk-aware 2-opt optimization so
+                delivery riders avoid dangerous &lt;200 m highway fog and receive calm, clear
+                route briefs.
+              </p>
 
-            <div className="flex flex-wrap items-center gap-6 pt-2">
-              <Link
-                to="/app/planner"
-                className="group inline-flex items-center gap-3 text-xs uppercase tracking-[0.16em] font-bold text-[var(--text)]"
-              >
-                <span className="w-8 h-[1.5px] bg-[var(--muted)] group-hover:w-12 transition-all" />
-                <span>Open the Planner</span>
-                <span className="w-10 h-10 rounded-full bg-[var(--accent)] group-hover:bg-[var(--accent-hot)] text-[var(--on-accent)] flex items-center justify-center shadow-md group-hover:scale-105 transition">
+              <div className="flex flex-wrap items-center gap-6 pt-1">
+                <Link
+                  to="/app/planner"
+                  className="aurora-btn inline-flex items-center gap-3 px-6 py-3 rounded-full text-base font-semibold shadow-md"
+                >
+                  <span>Open the Planner</span>
                   <ArrowRight className="w-4 h-4" />
-                </span>
-              </Link>
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => scrollTo('features')}
+                  className="text-sm font-semibold text-[var(--muted)] hover:text-[var(--text)] underline underline-offset-4"
+                >
+                  Explore features
+                </button>
+              </div>
 
-              <Link
-                to="/login"
-                className="text-xs uppercase tracking-[0.14em] font-semibold text-[var(--muted)] underline underline-offset-4 hover:text-[var(--text)]"
-              >
-                Continue as guest
-              </Link>
+              {/* Tech Chips */}
+              <div className="flex flex-wrap gap-2 pt-2">
+                {[
+                  'Open-Meteo live forecast',
+                  'Strands Agents',
+                  'AWS SAM',
+                  'English / Tamil / Hindi',
+                ].map((chip) => (
+                  <span
+                    key={chip}
+                    className="px-3 py-1 rounded-full bg-[var(--surface)] border border-[var(--border)] text-xs font-semibold text-[var(--muted)]"
+                  >
+                    {chip}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            {/* Hero Demo Card */}
+            <div className="lg:col-span-5 kohra-card p-6 space-y-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-semibold text-[var(--muted)]">
+                  Chennai 06:00 IST Demo
+                </span>
+                <span className="text-xs px-2.5 py-0.5 rounded-full bg-[var(--warn-soft)] text-[var(--warn)] font-semibold">
+                  Simulated fog curve
+                </span>
+              </div>
+              <div className="grid grid-cols-2 gap-3 text-center">
+                <div className="rounded-2xl bg-[var(--danger-soft)] p-4">
+                  <div className="text-xs font-semibold text-[var(--danger)]">Original Route</div>
+                  <div className="font-display text-4xl font-extrabold text-[var(--danger)] mt-1">
+                    3
+                  </div>
+                  <div className="text-xs text-[var(--danger)]">stops in &lt;200m fog</div>
+                </div>
+                <div className="rounded-2xl bg-[#1B274A] text-white p-4">
+                  <div className="text-xs font-semibold text-[#E7D7BA]">Optimized Route</div>
+                  <div className="font-display text-4xl font-extrabold text-[#F38C2B] mt-1">0</div>
+                  <div className="text-xs text-[#E7D7BA]">100% danger avoided</div>
+                </div>
+              </div>
+              <p className="text-xs text-[var(--muted)]">
+                Open-road and highway stops shift past 07:00 IST as morning visibility improves.
+              </p>
             </div>
           </div>
+        </section>
 
-          {/* Live Mini-Demo Hero Card */}
-          <div className="lg:col-span-5 kohra-card p-6 space-y-5">
-            <div className="flex items-center justify-between">
-              <span className="text-[11px] uppercase tracking-[0.14em] font-bold text-[var(--muted)]">
-                Illustrative Chennai 06:00 Demo
-              </span>
-              <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-[var(--warn-soft)] text-[var(--warn)] font-semibold">
-                Simulated fog curve
-              </span>
-            </div>
-            <div className="grid grid-cols-2 gap-3 text-center">
-              <div className="rounded-2xl bg-[var(--danger-soft)] border border-[var(--border)] p-4">
-                <div className="text-xs font-semibold text-[var(--danger)]">Original Route</div>
-                <div className="font-display text-4xl font-extrabold text-[var(--danger)] mt-1">3</div>
-                <div className="text-xs text-[var(--danger)]">stops in &lt;200m fog</div>
+        {/* 2. THE PROBLEM */}
+        <motion.section {...reveal} className="py-16 lg:py-24 border-t border-[var(--border)] space-y-8">
+          <div className="space-y-2 max-w-[62ch]">
+            <p className="kr-eyebrow">The problem</p>
+            <h2 className="text-[var(--text)]">Why standard routing fails in winter fog</h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              [
+                'Dense early-morning fog',
+                'Visibility across winter corridors frequently drops below 200 m between 05:30 and 07:30 IST before lifting rapidly.',
+              ],
+              [
+                'Exposed highway legs first',
+                'Distance-only routes often send two-wheeler riders onto fast open roads during peak fog instead of waiting for clearer hours.',
+              ],
+              [
+                'No visibility awareness',
+                'Typical dispatch tools ignore hourly visibility and cold stress, leaving dispatchers without actionable rider guidance.',
+              ],
+            ].map(([title, desc]) => (
+              <div key={title} className="kohra-card p-6 space-y-2">
+                <h3 className="text-[var(--text)]">{title}</h3>
+                <p className="text-sm text-[var(--muted)]">{desc}</p>
               </div>
-              <div className="rounded-2xl bg-[#1B274A] text-white p-4">
-                <div className="text-xs font-semibold text-[#E7D7BA]">Optimized Route</div>
-                <div className="font-display text-4xl font-extrabold text-[#F38C2B] mt-1">0</div>
-                <div className="text-xs text-[#E7D7BA]">100% danger avoided</div>
-              </div>
-            </div>
-            <p className="text-xs text-[var(--muted)]">
-              High-weight open-road &amp; highway stops shift past 07:00 IST as morning visibility
-              lifts.
-            </p>
+            ))}
           </div>
         </motion.section>
 
-        {/* Today's Fog Risk (Live Open-Meteo 5 Cities) */}
-        <section className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="font-display text-2xl font-bold text-[var(--text)]">
-              Today&apos;s Morning Fog Risk (Live Open-Meteo)
-            </h2>
-            <span className="text-xs uppercase tracking-wider font-semibold text-[var(--muted)]">
-              5 Indian cities
-            </span>
+        {/* 3. FEATURES BENTO GRID */}
+        <motion.section
+          id="features"
+          {...reveal}
+          className="py-16 lg:py-24 border-t border-[var(--border)] space-y-8 scroll-mt-24"
+        >
+          <div className="space-y-2 max-w-[62ch]">
+            <p className="kr-eyebrow">Features</p>
+            <h2 className="text-[var(--text)]">Everything built and working today</h2>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-            {(cities.length ? cities : [{ city: 'Loading...' }]).map((c, idx) => (
-              <div key={c.city + idx} className="kohra-card p-4 space-y-1.5">
-                <div className="font-display font-bold text-[var(--text)]">{c.city}</div>
-                <div className="text-xs text-[var(--muted)]">
-                  Min visibility:{' '}
-                  <strong className="text-[var(--text)]">
-                    {c.minVisibilityM != null ? `${c.minVisibilityM} m` : 'Offline'}
-                  </strong>
-                </div>
-                <div className="text-xs text-[var(--muted)]">
-                  Temp:{' '}
-                  <strong className="text-[var(--text)]">
-                    {c.tempC != null ? `${c.tempC}°C` : '--'}
-                  </strong>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
 
-        {/* How It Works */}
-        <section className="space-y-4">
-          <h2 className="font-display text-2xl font-bold text-[var(--text)]">How It Works</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            {BENTO_FEATURES.map(({ title, desc, to, icon: Icon, tone, featured }) => {
+              const toneCls =
+                tone === 'navy'
+                  ? 'bg-[#1B274A] text-white border-transparent'
+                  : tone === 'sandal'
+                  ? 'bg-[#E7D7BA] text-[#1B274A] border-[var(--border)]'
+                  : tone === 'orange'
+                  ? 'bg-[#F38C2B] text-[#1B274A] border-transparent'
+                  : 'bg-[var(--surface)] text-[var(--text)] border-[var(--border)]'
+              const mutedCls =
+                tone === 'navy'
+                  ? 'text-[#E7D7BA]'
+                  : tone === 'orange'
+                  ? 'text-[#1B274A]/85'
+                  : 'text-[var(--muted)]'
+              return (
+                <div
+                  key={title}
+                  className={`rounded-[20px] border p-6 flex flex-col justify-between gap-4 shadow-sm ${toneCls} ${
+                    featured ? 'md:min-h-[210px]' : ''
+                  }`}
+                >
+                  <div className="space-y-2.5">
+                    <Icon
+                      className={`w-6 h-6 ${
+                        tone === 'navy' ? 'text-[#F38C2B]' : tone === 'orange' ? 'text-[#1B274A]' : 'text-[var(--accent)]'
+                      }`}
+                    />
+                    <h3 className="text-lg font-bold">{title}</h3>
+                    <p className={`text-sm ${mutedCls}`}>{desc}</p>
+                  </div>
+                  <Link
+                    to={to}
+                    className={`inline-flex items-center gap-1.5 text-sm font-semibold hover:underline ${
+                      tone === 'navy' ? 'text-[#F38C2B]' : 'text-current'
+                    }`}
+                  >
+                    Try it <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              )
+            })}
+          </div>
+        </motion.section>
+
+        {/* 4. INTERACTIVE DEMO STRIP */}
+        <motion.section {...reveal} className="py-16 lg:py-24 border-t border-[var(--border)]">
+          <div className="kohra-card p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+            <div className="lg:col-span-7 space-y-3">
+              <p className="kr-eyebrow">Interactive simulation</p>
+              <h2 className="text-[var(--text)]">Test fog thickness live</h2>
+              <p className="text-sm text-[var(--muted)] max-w-[56ch]">
+                Drag the visibility slider to see how morning fog thickness affects the first 3
+                Chennai stops under the planner&apos;s risk formula.
+              </p>
+              <div className="pt-2 space-y-2">
+                <div className="flex justify-between text-sm font-semibold">
+                  <span>Morning visibility: {fogSliderM} m</span>
+                  <span className={fogSliderM < 200 ? 'text-[var(--danger)]' : 'text-[var(--safe)]'}>
+                    {fogSliderM < 200 ? 'Dangerous (<200m)' : fogSliderM < 500 ? 'Moderate' : 'Clear'}
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={80}
+                  max={1200}
+                  step={20}
+                  value={fogSliderM}
+                  onChange={(e) => setFogSliderM(Number(e.target.value))}
+                  aria-label="Fog thickness visibility in meters"
+                  className="w-full accent-[var(--accent)]"
+                />
+              </div>
+            </div>
+            <div className="lg:col-span-5 grid grid-cols-2 gap-3 text-center">
+              <div className="rounded-2xl bg-[var(--danger-soft)] p-4">
+                <div className="text-xs font-semibold text-[var(--danger)]">Original</div>
+                <div className="font-display text-3xl font-extrabold text-[var(--danger)] mt-1">
+                  {simMetrics.origDanger}
+                </div>
+                <div className="text-xs text-[var(--danger)]">Risk {simMetrics.origRisk}</div>
+              </div>
+              <div className="rounded-2xl bg-[var(--safe-soft)] p-4">
+                <div className="text-xs font-semibold text-[var(--safe)]">Optimized</div>
+                <div className="font-display text-3xl font-extrabold text-[var(--safe)] mt-1">
+                  {simMetrics.optDanger}
+                </div>
+                <div className="text-xs text-[var(--safe)]">Risk {simMetrics.optRisk}</div>
+              </div>
+            </div>
+          </div>
+        </motion.section>
+
+        {/* 5. HOW IT WORKS */}
+        <motion.section
+          id="how-it-works"
+          {...reveal}
+          className="py-16 lg:py-24 border-t border-[var(--border)] space-y-10 scroll-mt-24"
+        >
+          <div className="space-y-2 max-w-[62ch]">
+            <p className="kr-eyebrow">How it works</p>
+            <h2 className="text-[var(--text)]">Four steps from stops to safe brief</h2>
+          </div>
+
+          <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div
+              aria-hidden="true"
+              className="hidden lg:block absolute top-6 left-10 right-10 h-0.5 bg-[var(--border)]"
+            />
             {[
-              ['01. Load Stops', 'Enter 8–12 stops with road types and delivery windows.'],
-              ['02. Fetch Visibility', 'Pull hourly Open-Meteo visibility & temp (or Demo fog).'],
-              ['03. Risk 2-Opt', 'Re-sequence stops to keep highways out of <200 m fog.'],
-              ['04. Rider Brief', 'Generate EN/TA/HI brief via Strands Agents + voice readout.'],
-            ].map(([title, desc]) => (
-              <div key={title} className="kohra-card p-5 space-y-1.5">
-                <h3 className="font-display font-bold text-[var(--text)]">{title}</h3>
+              ['1', 'Load stops', 'Enter 8–12 stops with road types and time windows, or pick a city sample.'],
+              ['2', 'Fetch visibility', 'Pull hourly Open-Meteo visibility & temperature (or toggle Demo fog).'],
+              ['3', 'Risk 2-opt', 'Shift high-weight highway stops into clearer hours while respecting windows.'],
+              ['4', 'Rider brief', 'Generate English, Tamil, or Hindi steps via Strands Agents + voice audio.'],
+            ].map(([num, title, desc]) => (
+              <div key={num} className="relative kohra-card p-6 space-y-3">
+                <span className="w-9 h-9 rounded-full bg-[var(--primary)] text-[var(--on-primary)] font-display font-bold text-sm inline-flex items-center justify-center">
+                  {num}
+                </span>
+                <h3 className="text-[var(--text)]">{title}</h3>
                 <p className="text-sm text-[var(--muted)]">{desc}</p>
               </div>
             ))}
           </div>
-        </section>
+        </motion.section>
 
-        {/* Feature Grid */}
-        <section className="space-y-4">
-          <h2 className="font-display text-2xl font-bold text-[var(--text)]">Product Suite</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {FEATURES.map(({ title, desc, to, icon: Icon }) => (
-              <Link
-                key={title}
-                to={to}
-                className="kohra-card p-5 hover:border-[var(--accent)] transition group space-y-2"
-              >
-                <Icon className="w-6 h-6 text-[var(--accent)] group-hover:scale-110 transition" />
-                <h3 className="font-display font-bold text-[var(--text)]">{title}</h3>
-                <p className="text-sm text-[var(--muted)]">{desc}</p>
-              </Link>
-            ))}
-          </div>
-        </section>
-
-        {/* Built with AWS */}
-        <section className="rounded-3xl bg-[#1B274A] text-[#F6EEDD] p-6 sm:p-8 space-y-3">
-          <h2 className="font-display text-xl font-bold">
-            Built with AWS Open Source &amp; AWS Architecture
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-[#E7D7BA]">
+        {/* 6. LIVE FOG TODAY */}
+        <motion.section
+          id="live-fog"
+          {...reveal}
+          className="py-16 lg:py-24 border-t border-[var(--border)] space-y-6 scroll-mt-24"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <strong className="text-[#F38C2B]">Runs Locally Now:</strong> Strands Agents SDK
-              (template / Ollama), local_server.py, SQLite persistence, Open-Meteo, React + Leaflet.
+              <p className="kr-eyebrow">Live Open-Meteo feed</p>
+              <h2 className="text-[var(--text)]">Morning fog risk across 5 cities</h2>
             </div>
-            <div>
-              <strong className="text-[#F38C2B]">Deploys to AWS (`template.yaml`):</strong> AWS SAM,
-              Lambda, API Gateway HTTP API, DynamoDB, Bedrock, EventBridge Scheduler, SNS, Amplify,
-              Cognito.
-            </div>
+            <Link
+              to="/app/heatmap"
+              className="text-sm font-semibold text-[var(--text)] hover:underline"
+            >
+              Open full heatmap &rarr;
+            </Link>
           </div>
-        </section>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            {(cities.length ? cities : [{ city: 'Loading...' }]).map((c, idx) => {
+              const badgeCls =
+                c.riskLevel === 'high'
+                  ? 'bg-[var(--danger-soft)] text-[var(--danger)]'
+                  : c.riskLevel === 'moderate'
+                  ? 'bg-[var(--warn-soft)] text-[var(--warn)]'
+                  : 'bg-[var(--safe-soft)] text-[var(--safe)]'
+              const label =
+                c.riskLevel === 'high' ? 'Dangerous' : c.riskLevel === 'moderate' ? 'Moderate' : 'Low'
+              return (
+                <div key={c.city + idx} className="kohra-card p-5 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-display font-bold text-[var(--text)]">{c.city}</span>
+                    {c.riskLevel && (
+                      <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${badgeCls}`}>
+                        {label}
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-xs text-[var(--muted)]">
+                    Min visibility:{' '}
+                    <strong className="text-[var(--text)]">
+                      {c.minVisibilityM != null ? `${c.minVisibilityM} m` : 'Offline'}
+                    </strong>
+                  </div>
+                  <div className="text-xs text-[var(--muted)]">
+                    Temp:{' '}
+                    <strong className="text-[var(--text)]">
+                      {c.tempC != null ? `${c.tempC}°C` : '--'}
+                    </strong>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        </motion.section>
 
-        {/* FAQ */}
-        <section className="space-y-3">
-          <h2 className="font-display text-2xl font-bold text-[var(--text)]">FAQ</h2>
-          <div className="space-y-2">
+        {/* 7. ARCHITECTURE & BUILT WITH AWS */}
+        <motion.section {...reveal} className="py-16 lg:py-24 border-t border-[var(--border)] space-y-8">
+          <div className="space-y-2 max-w-[62ch]">
+            <p className="kr-eyebrow">Architecture</p>
+            <h2 className="text-[var(--text)]">Runs locally now, ready for AWS SAM</h2>
+          </div>
+
+          <div className="kohra-card p-6 overflow-x-auto">
+            <svg viewBox="0 0 820 150" className="w-full min-w-[600px] h-36" role="img" aria-label="Kohra Run architecture diagram">
+              {[
+                [10, 45, 160, 60, 'React + Leaflet PWA', 'Local Vite / Amplify'],
+                [215, 45, 175, 60, 'Python API Router', 'local_server.py / Lambda'],
+                [435, 12, 175, 55, 'Open-Meteo + Planner', 'Risk 2-opt & Fleet'],
+                [435, 82, 175, 55, 'Strands Agents SDK', 'Template / Bedrock'],
+                [655, 45, 155, 60, 'SQLite / DynamoDB', 'Plans, Auth & Alerts'],
+              ].map(([x, y, w, h, title, sub]) => (
+                <g key={title}>
+                  <rect x={x} y={y} width={w} height={h} rx="14" fill="var(--surface-2)" stroke="var(--border)" strokeWidth="1.5" />
+                  <text x={x + w / 2} y={y + 25} textAnchor="middle" fill="var(--text)" fontSize="12" fontWeight="700">{title}</text>
+                  <text x={x + w / 2} y={y + 43} textAnchor="middle" fill="var(--muted)" fontSize="10">{sub}</text>
+                </g>
+              ))}
+              <path d="M170 75 H215 M390 75 L435 40 M390 75 L435 110 M610 40 L655 75 M610 110 L655 75" stroke="var(--accent)" strokeWidth="2" fill="none" />
+            </svg>
+          </div>
+
+          <div className="kohra-card overflow-hidden">
+            <table className="w-full text-left text-sm border-collapse">
+              <thead>
+                <tr className="bg-[var(--surface-2)] border-b border-[var(--border)]">
+                  <th className="py-3 px-4 font-bold text-[var(--text)]">Layer</th>
+                  <th className="py-3 px-4 font-bold text-[var(--text)]">Runs locally now</th>
+                  <th className="py-3 px-4 font-bold text-[var(--text)]">AWS deployment design (template.yaml)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border)] text-[var(--muted)]">
+                <tr>
+                  <td className="py-3 px-4 font-semibold text-[var(--text)]">Frontend</td>
+                  <td className="py-3 px-4">React + Vite + Leaflet PWA</td>
+                  <td className="py-3 px-4">AWS Amplify Hosting</td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 font-semibold text-[var(--text)]">API &amp; Compute</td>
+                  <td className="py-3 px-4">backend/local_server.py (Python)</td>
+                  <td className="py-3 px-4">API Gateway (HTTP API) + AWS Lambda</td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 font-semibold text-[var(--text)]">AI Brief &amp; Q&amp;A</td>
+                  <td className="py-3 px-4">Strands Agents (template / Ollama fallback)</td>
+                  <td className="py-3 px-4">Amazon Bedrock via Strands Agents SDK</td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 font-semibold text-[var(--text)]">Database &amp; Auth</td>
+                  <td className="py-3 px-4">SQLite + salted scrypt local auth</td>
+                  <td className="py-3 px-4">DynamoDB + Amazon Cognito</td>
+                </tr>
+                <tr>
+                  <td className="py-3 px-4 font-semibold text-[var(--text)]">Nudges &amp; SOS</td>
+                  <td className="py-3 px-4">Simulated email preview in Alerts Center</td>
+                  <td className="py-3 px-4">EventBridge Scheduler + Amazon SNS</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </motion.section>
+
+        {/* 8. FAQ ACCORDION */}
+        <motion.section
+          id="faq"
+          {...reveal}
+          className="py-16 lg:py-24 border-t border-[var(--border)] space-y-6 scroll-mt-24"
+        >
+          <div className="space-y-2 max-w-[62ch]">
+            <p className="kr-eyebrow">FAQ</p>
+            <h2 className="text-[var(--text)]">Common questions</h2>
+          </div>
+          <div className="space-y-2.5 max-w-3xl">
             {FAQS.map((item, idx) => (
               <div key={item.q} className="kohra-card overflow-hidden">
                 <button
@@ -308,7 +694,7 @@ export default function LandingPage() {
                 >
                   <span>{item.q}</span>
                   <ChevronDown
-                    className={`w-4 h-4 transition ${openFaq === idx ? 'rotate-180' : ''}`}
+                    className={`w-4 h-4 shrink-0 transition ${openFaq === idx ? 'rotate-180' : ''}`}
                   />
                 </button>
                 {openFaq === idx && (
@@ -317,42 +703,48 @@ export default function LandingPage() {
               </div>
             ))}
           </div>
-        </section>
+        </motion.section>
 
-        {/* Final CTA */}
-        <section className="kohra-card p-8 text-center space-y-4">
-          <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--text)]">
-            Ready to test a fog-aware route?
-          </h2>
-          <div className="flex flex-wrap justify-center gap-3">
-            <Link
-              to="/app/planner"
-              className="aurora-btn px-6 py-3 rounded-full font-bold text-sm"
-            >
-              Open the Planner
-            </Link>
-            <Link
-              to="/login"
-              className="kr-btn-secondary px-6 py-3 rounded-full font-semibold text-sm"
-            >
-              Continue as guest
-            </Link>
+        {/* 9. FINAL CTA BAND */}
+        <section className="pb-16">
+          <div className="rounded-3xl bg-[#1B274A] text-[#F6EEDD] p-8 sm:p-12 text-center space-y-5">
+            <h2 className="text-white">Ready to plan a fog-safe morning?</h2>
+            <p className="text-sm sm:text-base text-[#E7D7BA] max-w-xl mx-auto">
+              Create a local demo account or jump straight into the 8-city route planner.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link
+                to="/signup"
+                className="aurora-btn px-7 py-3 rounded-full text-base font-semibold shadow-md"
+              >
+                Sign up
+              </Link>
+              <Link
+                to="/app/planner"
+                className="px-7 py-3 rounded-full bg-white/10 hover:bg-white/15 text-white font-semibold text-base"
+              >
+                Open the Planner
+              </Link>
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="max-w-6xl mx-auto px-4 sm:px-6 py-6 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--muted)]">
-        <span>
-          Decision aid only, not a safety guarantee. Orders are simulated. Not affiliated with
-          Amazon.
-        </span>
+      <footer className="kr-container px-4 sm:px-6 py-8 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--muted)]">
+        <div className="space-y-1">
+          <p className="font-semibold text-[var(--text)]">
+            Decision aid only, not a safety guarantee. Orders and alerts are simulated. Not
+            affiliated with Amazon.
+          </p>
+          <p>Credits: Open-Meteo weather &amp; geocoding, Leaflet / CARTO, Corbel by Code and Chill.</p>
+        </div>
         <a
           href="https://github.com/Dhanush-Vel/Kohra-Run-Amazon"
           target="_blank"
           rel="noreferrer"
           className="inline-flex items-center gap-1.5 font-semibold text-[var(--text)] hover:text-[var(--accent)]"
         >
-          <ExternalLink className="w-4 h-4" /> GitHub
+          <ExternalLink className="w-4 h-4" /> GitHub Repository
         </a>
       </footer>
     </div>
