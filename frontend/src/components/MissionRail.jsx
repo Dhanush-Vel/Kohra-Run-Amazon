@@ -15,6 +15,7 @@ import {
   PanelLeftOpen,
   Zap,
 } from 'lucide-react'
+import KohraLogo from './KohraLogo'
 
 const RAIL_ITEMS = [
   { to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -45,17 +46,15 @@ export default function MissionRail({ collapsed, onToggleCollapse }) {
           <div className="flex items-center justify-between px-1">
             <NavLink
               to="/"
-              className="flex items-center gap-2.5 text-left min-h-[40px]"
+              className="flex items-center text-left min-h-[40px]"
               title="Kohra Run Home"
             >
-              <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-teal-300 to-violet-400 flex items-center justify-center text-slate-950 font-extrabold text-sm shrink-0 shadow-lg shadow-teal-500/20">
-                KR
+              <span className="lg:hidden">
+                <KohraLogo variant="dark" compact size="sm" />
               </span>
-              {!collapsed && (
-                <span className="hidden lg:block font-display font-bold text-white tracking-tight">
-                  Kohra Run
-                </span>
-              )}
+              <span className="hidden lg:inline-flex">
+                <KohraLogo variant="dark" compact={collapsed} size="sm" />
+              </span>
             </NavLink>
             <button
               type="button"

@@ -13,6 +13,7 @@ import {
   ExternalLink,
 } from 'lucide-react'
 import { api } from '../api/client'
+import KohraLogo from '../components/KohraLogo'
 
 const FEATURES = [
   {
@@ -83,10 +84,9 @@ export default function LandingPage() {
     <div data-palette="kohra" className="kohra-sandal-bg min-h-screen relative overflow-x-hidden">
       {/* Reference-style Top Header: Micro-label left, Pill Nav center, Status Chip right */}
       <header className="max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-3 flex flex-wrap items-center justify-between gap-3">
-        <div className="text-[10px] sm:text-[11px] uppercase tracking-[0.16em] font-semibold text-[var(--kr-muted)] leading-tight">
-          <div>KOHRA RUN &middot; 01</div>
-          <div>WINTERHACKS &middot; 2026</div>
-        </div>
+        <Link to="/" aria-label="Kohra Run Home">
+          <KohraLogo variant="light" />
+        </Link>
 
         <nav
           aria-label="Landing navigation"

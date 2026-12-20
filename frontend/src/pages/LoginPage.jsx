@@ -4,6 +4,7 @@ import { ArrowRight, UserCheck } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { useToast } from '../context/ToastContext'
 import SnowParticles from '../components/SnowParticles'
+import KohraLogo from '../components/KohraLogo'
 
 export default function LoginPage() {
   const { continueAsGuest, login, signup } = useAuth()
@@ -48,10 +49,8 @@ export default function LoginPage() {
     <div className="aurora-bg min-h-screen text-slate-100 flex items-center justify-center p-4 relative">
       <SnowParticles />
       <div className="relative z-10 glass-card max-w-md w-full rounded-2xl p-6 space-y-6 shadow-2xl">
-        <div className="text-center space-y-1">
-          <h1 className="font-display text-2xl font-extrabold text-white">
-            Welcome to <span className="aurora-gradient-text">Kohra Run</span>
-          </h1>
+        <div className="text-center space-y-2 flex flex-col items-center">
+          <KohraLogo variant="dark" size="lg" />
           <p className="text-xs text-slate-400">
             Open access by default — no AWS account or credentials needed
           </p>
