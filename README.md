@@ -109,7 +109,23 @@ flowchart LR
 | **Amazon Cognito** | AWS service | Production user pool (`KohraUserPool`) | Defined in `template.yaml` (scrypt/HMAC locally) |
 | **AWS Amplify Hosting** | AWS service | Static hosting for the React + Vite frontend | Deployment target (Vite dev locally) |
 
-### Deployment (when an AWS account is available)
+### Deployment: Vercel (Services, no AWS account needed)
+
+The repository includes [vercel.json](vercel.json) configured for **Vercel Services** (`backend` Python ASGI at `/api/(.*)` and `frontend` Vite SPA at `/(.*)`):
+
+1. In Vercel, click **Add New → Project** and import `https://github.com/Dhanush-Vel/Kohra-Run-Amazon`.
+2. Leave the **Root Directory** at the repository root (choose **Services** if prompted for a framework preset).
+3. Add these environment variables (`VERCEL` is set automatically by Vercel):
+   - `SECRET_KEY` — any long random string (used for stateless HMAC session tokens)
+   - `BRIEF_PROVIDER=template`
+   - `ENABLE_NUDGES=false`
+4. Deploy. Deep links (`/app/planner`, `/signup`) fall back to `index.html` via [frontend/vercel.json](frontend/vercel.json).
+
+> **Hosted demo notes:**
+> - **Strands Agents runs locally; the hosted demo uses the template brief** (`backend/requirements.txt` omits heavy LLM/AWS packages to stay within Vercel's serverless size limit, while `backend/requirements-local.txt` includes `strands-agents` and `boto3`).
+> - **Hosted demo uses temporary storage; accounts and plans may reset** across cold starts (`/tmp/.kohra_local.db` is ephemeral; a demo account and 3 sample plans are seeded automatically on startup, and valid HMAC tokens recreate user claims seamlessly).
+
+### Deployment: AWS SAM (when an AWS account is available)
 
 ```powershell
 cd kohra-run
@@ -139,7 +155,7 @@ sam deploy --guided
 cd kohra-run\backend
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r requirements-local.txt
 $env:PYTHONPATH="."
 python local_server.py
 ```
@@ -163,6 +179,7 @@ cd kohra-run\frontend; npx tsc --noEmit; npm run build
 
 | Variable | Default | Purpose |
 |---|---|---|
+| `SECRET_KEY` | *(ephemeral)* | HMAC signing secret for stateless session tokens (required on Vercel) |
 | `BRIEF_PROVIDER` | `template` | Rider brief provider: `template`, `bedrock`, or `ollama` |
 | `BEDROCK_MODEL_ID` | `anthropic.claude-3-5-haiku-20241022-v1:0` | Bedrock model ID when `BRIEF_PROVIDER=bedrock` |
 | `AWS_REGION` | `ap-south-1` | AWS region for Bedrock/DynamoDB/SNS |
@@ -171,8 +188,8 @@ cd kohra-run\frontend; npx tsc --noEmit; npm run build
 | `NUDGE_TOPIC_ARN` | *(empty)* | SNS topic ARN for dispatcher emails |
 | `DISPATCHER_EMAIL` | `dispatcher@example.com` | Optional SNS subscription email parameter |
 | `REQUIRE_LOGIN` | `false` | Require Bearer token on `/app` API routes |
-| `KOHRA_DB_PATH` | `backend/.kohra_local.db` | Local SQLite database path |
-| `VITE_API_URL` | `http://localhost:3000` | Backend API base URL for Vite |
+| `KOHRA_DB_PATH` | `backend/.kohra_local.db` | Local SQLite database path (`/tmp/.kohra_local.db` on Vercel) |
+| `VITE_API_URL` | `/api` | Backend API base URL (`/api` for Vercel & Vite proxy; API Gateway URL for Amplify) |
 | `VITE_ENABLE_NUDGES` | `false` | Optional frontend nudge flag |
 
 ---
