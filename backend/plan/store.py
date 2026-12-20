@@ -1,48 +1,25 @@
-"""DynamoDB persistence for KohraPlans with local in-memory + JSON-file fallback."""
+"""DynamoDB persistence for KohraPlans with SQLite local fallback."""
 
 from __future__ import annotations
 
 import json
 import os
 from decimal import Decimal
-from pathlib import Path
 from typing import Any
 
-_LOCAL_STORE: dict[str, dict[str, Any]] = {}
-_DEFAULT_STORE_FILE = Path(__file__).resolve().parents[1] / ".kohra_plans_local.json"
-
-
-def _store_file_path() -> Path:
-    custom = os.environ.get("LOCAL_STORE_FILE", "").strip()
-    return Path(custom) if custom else _DEFAULT_STORE_FILE
-
-
-def _load_local_file() -> dict[str, dict[str, Any]]:
-    path = _store_file_path()
-    if not path.exists():
-        return {}
-    try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-        return data if isinstance(data, dict) else {}
-    except Exception:
-        return {}
-
-
-def _save_local_file(store: dict[str, dict[str, Any]]) -> None:
-    try:
-        path = _store_file_path()
-        path.write_text(json.dumps(store, ensure_ascii=False, indent=2), encoding="utf-8")
-    except Exception:
-        pass
+from plan.db import (
+    delete_plan_sql,
+    get_plan_sql,
+    list_plans_sql,
+    save_plan_sql,
+)
 
 
 def _to_ddb_safe(obj: Any) -> Any:
-    """Convert floats to Decimal for DynamoDB."""
     return json.loads(json.dumps(obj), parse_float=Decimal)
 
 
 def _from_ddb_safe(obj: Any) -> Any:
-    """Convert Decimals back to int/float for JSON serialization."""
     if isinstance(obj, list):
         return [_from_ddb_safe(x) for x in obj]
     if isinstance(obj, dict):
@@ -64,13 +41,8 @@ def _get_table():
 
 
 def save_plan(plan_data: dict[str, Any]) -> None:
-    """Persist a plan by planId to DynamoDB (or local memory + JSON file if unavailable)."""
-    plan_id = str(plan_data["planId"])
-    _LOCAL_STORE[plan_id] = plan_data
-    disk_data = _load_local_file()
-    disk_data[plan_id] = plan_data
-    _save_local_file(disk_data)
-
+    """Persist a plan by planId to SQLite locally and DynamoDB if configured."""
+    save_plan_sql(plan_data)
     try:
         table = _get_table()
         if table is not None:
@@ -80,7 +52,7 @@ def save_plan(plan_data: dict[str, Any]) -> None:
 
 
 def get_plan(plan_id: str) -> dict[str, Any] | None:
-    """Retrieve a saved plan by planId from DynamoDB, local memory, or local JSON file."""
+    """Retrieve a saved plan by planId from DynamoDB or local SQLite."""
     try:
         table = _get_table()
         if table is not None:
@@ -90,7 +62,12 @@ def get_plan(plan_id: str) -> dict[str, Any] | None:
                 return _from_ddb_safe(item)
     except Exception:
         pass
-    if plan_id in _LOCAL_STORE:
-        return _LOCAL_STORE[plan_id]
-    disk_data = _load_local_file()
-    return disk_data.get(plan_id)
+    return get_plan_sql(plan_id)
+
+
+def list_plans(limit: int = 50) -> list[dict[str, Any]]:
+    return list_plans_sql(limit=limit)
+
+
+def delete_plan(plan_id: str) -> bool:
+    return delete_plan_sql(plan_id)

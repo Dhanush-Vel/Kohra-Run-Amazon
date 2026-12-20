@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
 from plan.handler import lambda_handler as plan_handler
@@ -19,34 +18,28 @@ class LocalHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def do_OPTIONS(self):
-        self._send_lambda_response(
-            plan_handler({"requestContext": {"http": {"method": "OPTIONS", "path": self.path}}})
-        )
-
-    def do_GET(self):
-        plan_id = None
-        if self.path.startswith("/plan/"):
-            plan_id = self.path.split("/plan/", 1)[1].split("?")[0].strip("/")
-        event = {
-            "requestContext": {"http": {"method": "GET", "path": self.path}},
-            "pathParameters": {"planId": plan_id} if plan_id else {},
-        }
-        self._send_lambda_response(plan_handler(event))
-
-    def do_POST(self):
+    def _forward(self, method: str):
         length = int(self.headers.get("Content-Length", "0"))
         raw_body = self.rfile.read(length).decode("utf-8") if length > 0 else "{}"
-        path_params = {}
-        if self.path.startswith("/plan/") and self.path.endswith("/nudge"):
-            pid = self.path[len("/plan/") : -len("/nudge")].strip("/")
-            path_params["planId"] = pid
+        hdrs = {k: v for k, v in self.headers.items()}
         event = {
-            "requestContext": {"http": {"method": "POST", "path": self.path}},
-            "pathParameters": path_params,
+            "requestContext": {"http": {"method": method, "path": self.path}},
+            "headers": hdrs,
             "body": raw_body,
         }
         self._send_lambda_response(plan_handler(event))
+
+    def do_OPTIONS(self):
+        self._forward("OPTIONS")
+
+    def do_GET(self):
+        self._forward("GET")
+
+    def do_POST(self):
+        self._forward("POST")
+
+    def do_DELETE(self):
+        self._forward("DELETE")
 
 
 if __name__ == "__main__":

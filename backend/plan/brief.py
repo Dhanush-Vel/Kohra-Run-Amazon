@@ -24,6 +24,33 @@ def _build_template_brief(plan_result: dict[str, Any], language: str, city: str)
     first_stops = ", ".join(f"{d['name']} ({d['eta']})" for d in details[:3])
     last_stop = details[-1] if details else None
 
+    if language == "hi":
+        lines = [
+            f"1. {city} कोहरा डिस्पैच: खतरनाक कोहरे वाले स्टॉप {orig_danger} से घटकर {opt_danger} रह गए हैं।",
+        ]
+        if first_stops:
+            lines.append(f"2. शुरुआत इन स्टॉप से करें: {first_stops}।")
+        if last_stop:
+            lines.append(
+                f"3. खुला/हाईवे स्टॉप {last_stop['name']} साफ दृश्यता में {last_stop['eta']} बजे निर्धारित है।"
+            )
+        if flags:
+            lines.append(
+                f"4. कोहरा चेतावनी: {len(flags)} स्टॉप पर दृश्यता 200 मीटर से कम है; गति धीमी रखें।"
+            )
+        else:
+            lines.append("4. सभी अनुकूलित स्टॉप समय पर दृश्यता 200 मीटर से ऊपर रहेगी।")
+        if warm_break:
+            lines.append(
+                f"5. {warm_break['afterStopName']} ({warm_break['atTime']}) के बाद 10 मिनट का वार्म ब्रेक लें।"
+            )
+        else:
+            lines.append("5. ठंड लगने पर हाथ गर्म करने के लिए छोटा ब्रेक लें।")
+        lines.append(
+            "सुरक्षा संदेश: सुरक्षित गति से चलाएं; यह केवल एक मार्गदर्शक सहायता है, सुरक्षा की गारंटी नहीं।"
+        )
+        return "\n".join(lines)
+
     if language == "ta":
         lines = [
             f"1. {city} பனி வழித்தடத் திட்டம்: அபாய நிறுத்தங்கள் {orig_danger} இலிருந்து {opt_danger} ஆகக் குறைக்கப்பட்டது.",
@@ -79,7 +106,8 @@ def _build_template_brief(plan_result: dict[str, Any], language: str, city: str)
 
 
 def _system_prompt(language: str) -> str:
-    lang_name = "Tamil" if language == "ta" else "English"
+    lang_map = {"ta": "Tamil", "hi": "Hindi", "en": "English"}
+    lang_name = lang_map.get(language, "English")
     return (
         "You are a calm dispatcher helping a delivery rider in winter fog. "
         "Write a brief under 120 words with clear numbered steps, mention visibility drops with times, "

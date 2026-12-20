@@ -1,4 +1,4 @@
-"""AWS Lambda handler for POST /plan, GET /plan/{planId}, and POST /plan/{planId}/nudge."""
+"""HTTP API router & Lambda handler for Kohra Run."""
 
 from __future__ import annotations
 
@@ -7,12 +7,22 @@ import os
 import uuid
 from datetime import datetime, timedelta, timezone
 from typing import Any
+from urllib.parse import parse_qs
 
 from nudge.handler import build_nudge_preview
+from plan.auth import login_user, require_login_enabled, signup_user, verify_token
 from plan.brief import generate_brief
+from plan.db import (
+    add_alert_sql,
+    add_checkin_sql,
+    list_alerts_sql,
+    list_checkins_sql,
+    mark_alert_read_sql,
+    reset_local_data_sql,
+)
 from plan.planner import plan as compute_plan
-from plan.store import get_plan, save_plan
-from plan.weather import fetch_forecast
+from plan.store import delete_plan, get_plan, list_plans, save_plan
+from plan.weather import fetch_cities_fog_risk, fetch_forecast, geocode_city
 
 DISCLAIMER = (
     "Decision aid only, not a safety guarantee. Orders are simulated. "
@@ -25,7 +35,7 @@ def _cors_headers() -> dict[str, str]:
         "Content-Type": "application/json",
         "Access-Control-Allow-Origin": "*",
         "Access-Control-Allow-Headers": "Content-Type,Authorization",
-        "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+        "Access-Control-Allow-Methods": "GET,POST,DELETE,OPTIONS",
     }
 
 
@@ -35,6 +45,26 @@ def _response(status: int, body: dict[str, Any]) -> dict[str, Any]:
         "headers": _cors_headers(),
         "body": json.dumps(body, ensure_ascii=False),
     }
+
+
+def _parse_body(event: dict[str, Any]) -> dict[str, Any] | None:
+    raw_body = event.get("body", "{}")
+    if isinstance(raw_body, dict):
+        return raw_body
+    try:
+        parsed = json.loads(raw_body or "{}")
+        return parsed if isinstance(parsed, dict) else None
+    except json.JSONDecodeError:
+        return None
+
+
+def _extract_user(event: dict[str, Any]) -> dict[str, Any] | None:
+    headers = {k.lower(): v for k, v in (event.get("headers") or {}).items()}
+    auth_header = headers.get("authorization", "")
+    if auth_header.lower().startswith("bearer "):
+        token = auth_header[7:].strip()
+        return verify_token(token)
+    return None
 
 
 def _validate_hhmm(value: Any, field: str) -> str | None:
@@ -57,8 +87,8 @@ def _validate_plan_request(body: dict[str, Any]) -> str | None:
         return "Request body must be a JSON object"
 
     language = body.get("language", "en")
-    if language not in ("en", "ta"):
-        return "language must be 'en' or 'ta'"
+    if language not in ("en", "ta", "hi"):
+        return "language must be 'en', 'ta', or 'hi'"
 
     start_time = body.get("startTime")
     if not isinstance(start_time, str):
@@ -116,7 +146,6 @@ def _simulated_fog_forecast(start_time: str) -> list[dict[str, Any]]:
     """Simulated winter-morning visibility curve (dense <200m fog at 05:00-06:59, lifting to 2km+ by 10:00)."""
     base_date = datetime.fromisoformat(start_time)
     start_h = base_date.hour
-    # Hourly visibility (m) and temp (C) anchored to winter morning hours
     curve = [
         (0, 150.0, 7.0),
         (1, 320.0, 8.2),
@@ -138,6 +167,22 @@ def _schedule_nudge(plan_data: dict[str, Any]) -> dict[str, Any]:
     """Trigger EventBridge Scheduler / SNS, or return a simulated preview when local/disabled."""
     enabled = os.environ.get("ENABLE_NUDGES", "false").lower() == "true"
     preview = build_nudge_preview(plan_data)
+
+    # Record alert in local Alerts Center
+    add_alert_sql(
+        {
+            "alertId": f"alt_{uuid.uuid4().hex[:10]}",
+            "planId": plan_data.get("planId"),
+            "city": plan_data.get("city", "City"),
+            "severity": "warning",
+            "kind": "fog_nudge",
+            "title": preview["subject"],
+            "message": preview["body"],
+            "channel": preview["channel"],
+            "isRead": False,
+        }
+    )
+
     if not enabled:
         return {
             "scheduled": False,
@@ -213,22 +258,195 @@ def _schedule_nudge(plan_data: dict[str, Any]) -> dict[str, Any]:
 
 
 def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]:
-    """Route HTTP API requests for /plan, /plan/{planId}, and /plan/{planId}/nudge."""
+    """Route HTTP API requests for Kohra Run."""
     req_ctx = event.get("requestContext", {}).get("http", {})
     method = req_ctx.get("method") or event.get("httpMethod", "POST")
-    raw_path = req_ctx.get("path") or event.get("path", "/plan")
+    raw_full_path = req_ctx.get("path") or event.get("path", "/plan")
+    raw_path, _, query_str = raw_full_path.partition("?")
+    query_params = parse_qs(query_str)
 
     if method == "OPTIONS":
         return _response(200, {"ok": True})
 
+    # Public health & weather endpoints
+    if method == "GET" and raw_path == "/health":
+        return _response(
+            200,
+            {
+                "status": "ok",
+                "service": "kohra-run",
+                "mode": "local",
+                "requireLogin": require_login_enabled(),
+                "briefProvider": os.environ.get("BRIEF_PROVIDER", "template"),
+            },
+        )
+
+    if method == "GET" and raw_path == "/weather/cities":
+        limit = int((query_params.get("limit") or ["5"])[0])
+        return _response(200, {"cities": fetch_cities_fog_risk(limit=max(1, min(limit, 8)))})
+
+    if method == "GET" and raw_path == "/geocode":
+        q = (query_params.get("q") or [""])[0]
+        return _response(200, {"results": geocode_city(q)})
+
+    # Auth endpoints
+    if method == "POST" and raw_path == "/auth/signup":
+        body = _parse_body(event)
+        if body is None:
+            return _response(400, {"error": "Invalid JSON body"})
+        try:
+            res = signup_user(
+                str(body.get("name", "")),
+                str(body.get("email", "")),
+                str(body.get("password", "")),
+                str(body.get("role", "rider")),
+            )
+            return _response(201, res)
+        except ValueError as exc:
+            return _response(400, {"error": str(exc)})
+
+    if method == "POST" and raw_path == "/auth/login":
+        body = _parse_body(event)
+        if body is None:
+            return _response(400, {"error": "Invalid JSON body"})
+        try:
+            res = login_user(str(body.get("email", "")), str(body.get("password", "")))
+            return _response(200, res)
+        except ValueError as exc:
+            return _response(401, {"error": str(exc)})
+
+    if method == "GET" and raw_path == "/auth/me":
+        user = _extract_user(event)
+        if not user:
+            return _response(401, {"error": "Not authenticated"})
+        return _response(200, {"user": user})
+
+    # Optional auth enforcement when REQUIRE_LOGIN=true
+    if require_login_enabled() and not raw_path.startswith("/plan/"):
+        if not _extract_user(event):
+            return _response(401, {"error": "Authentication required (REQUIRE_LOGIN=true)"})
+
+    # Dashboard summary
+    if method == "GET" and raw_path == "/dashboard":
+        plans = list_plans(limit=50)
+        alerts = list_alerts_sql(limit=10)
+        total_avoided = sum(
+            max(0, p.get("original", {}).get("stopsInDanger", 0) - p.get("optimized", {}).get("stopsInDanger", 0))
+            for p in plans
+        )
+        risk_drops = [
+            round(
+                ((p["original"]["totalRisk"] - p["optimized"]["totalRisk"]) / p["original"]["totalRisk"]) * 100
+            )
+            for p in plans
+            if p.get("original", {}).get("totalRisk", 0) > 0
+        ]
+        avg_drop = round(sum(risk_drops) / len(risk_drops)) if risk_drops else 0
+        saved_minutes = sum(
+            max(0, p.get("original", {}).get("stopsInDanger", 0) - p.get("optimized", {}).get("stopsInDanger", 0)) * 18
+            for p in plans
+        )
+        return _response(
+            200,
+            {
+                "kpis": {
+                    "plansCreated": len(plans),
+                    "stopsInDangerAvoided": total_avoided,
+                    "avgRiskReductionPct": avg_drop,
+                    "savedHoursAtRisk": round(saved_minutes / 60.0, 1),
+                },
+                "recentPlans": plans[:5],
+                "recentAlerts": alerts[:5],
+                "cities": fetch_cities_fog_risk(limit=5),
+            },
+        )
+
+    # Plans list
+    if method == "GET" and raw_path == "/plans":
+        return _response(200, {"plans": list_plans(limit=50)})
+
+    # Alerts & Check-ins
+    if method == "GET" and raw_path == "/alerts":
+        return _response(200, {"alerts": list_alerts_sql(limit=50)})
+
+    if method == "POST" and raw_path.startswith("/alerts/") and raw_path.endswith("/read"):
+        alert_id = raw_path[len("/alerts/") : -len("/read")].strip("/")
+        ok = mark_alert_read_sql(alert_id)
+        return _response(200, {"markedRead": ok, "alertId": alert_id})
+
+    if method == "GET" and raw_path == "/checkins":
+        return _response(200, {"checkins": list_checkins_sql(limit=30)})
+
+    if method == "POST" and raw_path == "/checkins":
+        body = _parse_body(event)
+        if body is None:
+            return _response(400, {"error": "Invalid JSON body"})
+        status = str(body.get("status", "ok"))
+        rider_name = str(body.get("riderName", "Rider"))
+        plan_id = body.get("planId")
+        city = str(body.get("city", "Chennai"))
+        checkin = add_checkin_sql(
+            {
+                "checkinId": f"chk_{uuid.uuid4().hex[:10]}",
+                "riderName": rider_name,
+                "planId": plan_id,
+                "status": status,
+                "note": str(body.get("note", "")),
+            }
+        )
+        alert_created = None
+        if status in ("missed", "sos"):
+            sev = "critical" if status == "sos" else "warning"
+            title = (
+                f"SIMULATED SOS ALERT — {rider_name} ({city})"
+                if status == "sos"
+                else f"Missed Check-In — {rider_name} ({city})"
+            )
+            msg = (
+                f"[SIMULATED] Rider {rider_name} triggered SOS in {city}. Last plan: {plan_id or 'N/A'}. Not a real emergency dispatch."
+                if status == "sos"
+                else f"[SIMULATED] Rider {rider_name} missed scheduled fog check-in in {city}."
+            )
+            alert_created = add_alert_sql(
+                {
+                    "alertId": f"alt_{uuid.uuid4().hex[:10]}",
+                    "planId": plan_id,
+                    "city": city,
+                    "severity": sev,
+                    "kind": status,
+                    "title": title,
+                    "message": msg,
+                    "channel": "SNS Email (simulated)",
+                    "isRead": False,
+                }
+            )
+        return _response(201, {"checkin": checkin, "alert": alert_created})
+
+    if method == "POST" and raw_path == "/settings/reset":
+        reset_local_data_sql()
+        return _response(200, {"reset": True})
+
+    # Plan CRUD & Nudge
     path_params = event.get("pathParameters") or {}
     plan_id = path_params.get("planId")
+    if not plan_id and raw_path.startswith("/plan/"):
+        tail = raw_path[len("/plan/") :].strip("/")
+        if tail.endswith("/nudge"):
+            plan_id = tail[: -len("/nudge")].strip("/")
+        elif "/" not in tail and tail:
+            plan_id = tail
 
     if method == "GET" and plan_id:
         saved = get_plan(plan_id)
         if not saved:
             return _response(404, {"error": f"Plan '{plan_id}' not found"})
         return _response(200, saved)
+
+    if method == "DELETE" and plan_id:
+        deleted = delete_plan(plan_id)
+        if not deleted:
+            return _response(404, {"error": f"Plan '{plan_id}' not found"})
+        return _response(200, {"deleted": True, "planId": plan_id})
 
     if method == "POST" and plan_id and raw_path.endswith("/nudge"):
         saved = get_plan(plan_id)
@@ -240,15 +458,10 @@ def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]
         except Exception as exc:
             return _response(500, {"error": f"Failed to send nudge: {exc}"})
 
-    if method == "POST":
-        raw_body = event.get("body", "{}")
-        if isinstance(raw_body, str):
-            try:
-                body = json.loads(raw_body or "{}")
-            except json.JSONDecodeError:
-                return _response(400, {"error": "Invalid JSON in request body"})
-        else:
-            body = raw_body
+    if method == "POST" and raw_path == "/plan":
+        body = _parse_body(event)
+        if body is None:
+            return _response(400, {"error": "Invalid JSON in request body"})
 
         err = _validate_plan_request(body)
         if err:
@@ -288,9 +501,10 @@ def lambda_handler(event: dict[str, Any], context: Any = None) -> dict[str, Any]
             "brief": brief_text,
             "briefSource": brief_source,
             "weatherSource": weather_source,
+            "createdAt": datetime.now(timezone.utc).isoformat(),
             "disclaimer": DISCLAIMER,
         }
         save_plan(response_payload)
         return _response(200, response_payload)
 
-    return _response(405, {"error": f"Unsupported method {method} on {raw_path}"})
+    return _response(404, {"error": f"Route not found: {method} {raw_path}"})
