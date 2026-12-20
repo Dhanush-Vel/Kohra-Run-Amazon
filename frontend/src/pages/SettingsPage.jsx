@@ -17,6 +17,7 @@ export default function SettingsPage() {
             defaultCity: 'Chennai',
             dangerCutoffM: 200,
             baseSpeedKmh: 25,
+            palette: 'kohra',
             reducedMotion: false,
             demoFogDefault: true,
           }
@@ -27,6 +28,7 @@ export default function SettingsPage() {
         defaultCity: 'Chennai',
         dangerCutoffM: 200,
         baseSpeedKmh: 25,
+        palette: 'kohra',
         reducedMotion: false,
         demoFogDefault: true,
       }
@@ -35,6 +37,7 @@ export default function SettingsPage() {
 
   const save = () => {
     localStorage.setItem('kohra_prefs', JSON.stringify(prefs))
+    document.documentElement.dataset.palette = prefs.palette || 'kohra'
     pushToast('Preferences saved locally', 'success')
   }
 
@@ -96,6 +99,18 @@ export default function SettingsPage() {
               onChange={(e) => setPrefs({ ...prefs, baseSpeedKmh: Number(e.target.value) })}
               className="w-full bg-slate-950/70 border border-white/10 rounded-xl px-3 py-2 text-white"
             />
+          </label>
+          <label className="space-y-1 sm:col-span-2">
+            <span className="text-xs text-slate-400">Brand Palette</span>
+            <select
+              value={prefs.palette || 'kohra'}
+              onChange={(e) => setPrefs({ ...prefs, palette: e.target.value })}
+              className="w-full bg-slate-950/70 border border-white/10 rounded-xl px-3 py-2 text-white"
+            >
+              <option value="kohra">Kohra (Navy #1B274A · Sandal #E7D7BA · Orange #F38C2B)</option>
+              <option value="corbel-pastel">Corbel Pastel (Ice #E6ECEF · Blue #2A6F9A)</option>
+              <option value="corbel-mono">Corbel Mono (Monochrome #EFEFED · Ink #121212)</option>
+            </select>
           </label>
         </div>
 
