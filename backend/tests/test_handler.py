@@ -73,7 +73,7 @@ def test_auth_scrypt_hashing_and_signup_login():
             "body": json.dumps(
                 {
                     "name": "Ravi Rider",
-                    "email": "ravi@example.com",
+                    "email": "ravi@kohrarun.in",
                     "password": "password123",
                     "role": "rider",
                 }
@@ -90,7 +90,7 @@ def test_auth_scrypt_hashing_and_signup_login():
         }
     )
     assert me_resp["statusCode"] == 200
-    assert json.loads(me_resp["body"])["user"]["email"] == "ravi@example.com"
+    assert json.loads(me_resp["body"])["user"]["email"] == "ravi@kohrarun.in"
 
 
 def test_brief_provider_fallback_when_bedrock_or_ollama_unavailable(monkeypatch):

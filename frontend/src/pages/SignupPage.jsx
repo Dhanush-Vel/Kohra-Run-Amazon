@@ -6,11 +6,49 @@ import { useToast } from '../context/ToastContext'
 import { CITY_SAMPLES } from '../data/samples'
 import AuthSplitShell from '../components/AuthSplitShell'
 
+const EMAIL_RE = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/
+const BLOCKED_DOMAINS = new Set([
+  'example.com',
+  'example.org',
+  'example.net',
+  'test.com',
+  'fake.com',
+  'dummy.com',
+  'invalid.com',
+  'localhost',
+  'local',
+  'mailinator.com',
+  'tempmail.com',
+  'throwawaymail.com',
+  'yopmail.com',
+  'guerrillamail.com',
+  '10minutemail.com',
+  'trashmail.com',
+  'sharklasers.com',
+])
+
+function isValidRealEmail(raw) {
+  const cleaned = raw.trim().toLowerCase()
+  if (!cleaned || cleaned.includes('..') || !EMAIL_RE.test(cleaned)) {
+    return 'Enter a valid email address (e.g. name@domain.com).'
+  }
+  const domain = cleaned.split('@')[1]
+  if (
+    BLOCKED_DOMAINS.has(domain) ||
+    domain.endsWith('.local') ||
+    domain.endsWith('.invalid') ||
+    domain.endsWith('.test')
+  ) {
+    return 'Please use a real email domain (placeholder or disposable emails are blocked).'
+  }
+  return ''
+}
+
 function passwordStrength(pw) {
   let score = 0
-  if (pw.length >= 6) score++
+  if (pw.length >= 8 && /[A-Za-z]/.test(pw) && /[0-9]/.test(pw)) score++
   if (pw.length >= 10) score++
-  if (/[A-Z]/.test(pw) && /[0-9]/.test(pw)) score++
+  if (/[A-Z]/.test(pw) && /[^A-Za-z0-9]/.test(pw)) score++
   return score
 }
 
@@ -36,9 +74,12 @@ export default function SignupPage() {
 
   const validate = () => {
     const next = {}
-    if (!name.trim()) next.name = 'Full name is required.'
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) next.email = 'Enter a valid email address.'
-    if (password.length < 6) next.password = 'Password must be at least 6 characters.'
+    if (name.trim().length < 2) next.name = 'Full name (at least 2 characters) is required.'
+    const emailErr = isValidRealEmail(email)
+    if (emailErr) next.email = emailErr
+    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/[0-9]/.test(password)) {
+      next.password = 'Password must be at least 8 characters and include a letter and a number.'
+    }
     if (!acceptedSim) next.accepted = 'Please confirm you understand this demo uses simulated data.'
     setErrors(next)
     return Object.keys(next).length === 0
@@ -119,7 +160,7 @@ export default function SignupPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 aria-invalid={!!errors.email}
                 aria-describedby={errors.email ? 'su-email-err' : undefined}
-                placeholder="aarav@example.com"
+                placeholder="aarav@company.in"
                 className="w-full kr-input rounded-xl px-3.5 py-2.5 text-sm"
               />
               {errors.email && (
@@ -141,7 +182,7 @@ export default function SignupPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   aria-invalid={!!errors.password}
                   aria-describedby={errors.password ? 'su-pw-err' : undefined}
-                  placeholder="Minimum 6 characters"
+                  placeholder="Min 8 chars, letters + numbers"
                   className="w-full kr-input rounded-xl px-3.5 py-2.5 pr-10 text-sm"
                 />
                 <button

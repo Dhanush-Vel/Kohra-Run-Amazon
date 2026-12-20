@@ -103,3 +103,56 @@ def test_demo_seeding_on_cold_start(monkeypatch):
     )
     assert login_status == 200
     assert login_data["user"]["role"] == "dispatcher"
+
+
+def test_security_rejects_fake_emails_weak_passwords_and_brute_force():
+    for bad_email in ("notanemail", "a@b.c", "fake@example.com", "bot@mailinator.com", "me@test.local"):
+        resp = lambda_handler(
+            {
+                "requestContext": {"http": {"method": "POST", "path": "/api/auth/signup"}},
+                "body": json.dumps(
+                    {
+                        "name": "Test User",
+                        "email": bad_email,
+                        "password": "password123",
+                        "role": "rider",
+                    }
+                ),
+            }
+        )
+        assert resp["statusCode"] == 400, f"Expected 400 for {bad_email}"
+
+    for weak_pw in ("short1", "onlyletters", "12345678"):
+        resp = lambda_handler(
+            {
+                "requestContext": {"http": {"method": "POST", "path": "/api/auth/signup"}},
+                "body": json.dumps(
+                    {
+                        "name": "Real User",
+                        "email": "realuser@kohrarun.in",
+                        "password": weak_pw,
+                        "role": "rider",
+                    }
+                ),
+            }
+        )
+        assert resp["statusCode"] == 400, f"Expected 400 for weak password {weak_pw}"
+
+    # Rate limit after 5 failed login attempts
+    for _ in range(5):
+        fail_resp = lambda_handler(
+            {
+                "requestContext": {"http": {"method": "POST", "path": "/api/auth/login"}},
+                "body": json.dumps({"email": "victim@kohrarun.in", "password": "wrongpassword1"}),
+            }
+        )
+        assert fail_resp["statusCode"] == 401
+
+    locked_resp = lambda_handler(
+        {
+            "requestContext": {"http": {"method": "POST", "path": "/api/auth/login"}},
+            "body": json.dumps({"email": "victim@kohrarun.in", "password": "wrongpassword1"}),
+        }
+    )
+    assert locked_resp["statusCode"] == 401
+    assert "Too many failed login attempts" in json.loads(locked_resp["body"])["error"]

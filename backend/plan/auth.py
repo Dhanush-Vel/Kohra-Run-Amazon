@@ -7,6 +7,7 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import time
 import uuid
@@ -15,6 +16,51 @@ from typing import Any
 from plan.db import create_user_sql, get_user_by_email_sql
 
 _EPHEMERAL_SECRET = secrets.token_hex(32)
+
+_EMAIL_RE = re.compile(r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$")
+_BLOCKED_EMAIL_DOMAINS = frozenset(
+    {
+        "example.com",
+        "example.org",
+        "example.net",
+        "test.com",
+        "fake.com",
+        "dummy.com",
+        "invalid.com",
+        "localhost",
+        "local",
+        "mailinator.com",
+        "tempmail.com",
+        "throwawaymail.com",
+        "yopmail.com",
+        "guerrillamail.com",
+        "10minutemail.com",
+        "trashmail.com",
+        "sharklasers.com",
+    }
+)
+_FAILED_LOGINS: dict[str, list[float]] = {}
+_MAX_FAILED_LOGINS = 5
+_LOCKOUT_SECONDS = 300
+
+
+def validate_email(email: str) -> str:
+    """Validate email syntax and reject placeholder or disposable domains."""
+    cleaned = email.strip().lower()
+    if not cleaned or ".." in cleaned or not _EMAIL_RE.match(cleaned):
+        raise ValueError("Please enter a valid email address (e.g. name@domain.com)")
+    domain = cleaned.split("@", 1)[1]
+    if domain in _BLOCKED_EMAIL_DOMAINS or domain.endswith((".local", ".invalid", ".test")):
+        raise ValueError("Please use a real email domain (placeholder or disposable emails are not allowed)")
+    return cleaned
+
+
+def validate_password_strength(password: str) -> None:
+    """Require at least 8 characters with both letters and numbers."""
+    if len(password) < 8:
+        raise ValueError("Password must be at least 8 characters long")
+    if not any(c.isalpha() for c in password) or not any(c.isdigit() for c in password):
+        raise ValueError("Password must include at least one letter and one number")
 
 
 def _signing_secret() -> bytes:
@@ -110,17 +156,19 @@ def ensure_user_from_token(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 def signup_user(name: str, email: str, password: str, role: str = "rider") -> dict[str, Any]:
-    if not name.strip() or not email.strip() or len(password) < 6:
-        raise ValueError("Name, valid email, and password (min 6 chars) are required")
+    if not name.strip() or len(name.strip()) < 2:
+        raise ValueError("Full name (at least 2 characters) is required")
+    cleaned_email = validate_email(email)
+    validate_password_strength(password)
     if role not in ("rider", "dispatcher"):
         raise ValueError("Role must be 'rider' or 'dispatcher'")
-    if get_user_by_email_sql(email):
+    if get_user_by_email_sql(cleaned_email):
         raise ValueError("An account with this email already exists")
 
     user_id = f"usr_{uuid.uuid4().hex[:10]}"
     pw_hash = hash_password(password)
-    create_user_sql(user_id, name.strip(), email.strip(), pw_hash, role)
-    user = {"user_id": user_id, "name": name.strip(), "email": email.lower().strip(), "role": role}
+    create_user_sql(user_id, name.strip(), cleaned_email, pw_hash, role)
+    user = {"user_id": user_id, "name": name.strip(), "email": cleaned_email, "role": role}
     return {
         "user": {"userId": user_id, "name": user["name"], "email": user["email"], "role": role},
         "token": create_token(user),
@@ -128,9 +176,22 @@ def signup_user(name: str, email: str, password: str, role: str = "rider") -> di
 
 
 def login_user(email: str, password: str) -> dict[str, Any]:
-    record = get_user_by_email_sql(email)
+    cleaned_email = email.strip().lower()
+    if not cleaned_email or ".." in cleaned_email or not _EMAIL_RE.match(cleaned_email):
+        raise ValueError("Please enter a valid email address")
+
+    now = time.time()
+    recent_failures = [t for t in _FAILED_LOGINS.get(cleaned_email, []) if now - t < _LOCKOUT_SECONDS]
+    _FAILED_LOGINS[cleaned_email] = recent_failures
+    if len(recent_failures) >= _MAX_FAILED_LOGINS:
+        raise ValueError("Too many failed login attempts. Wait a few minutes or continue as guest.")
+
+    record = get_user_by_email_sql(cleaned_email)
     if not record or not verify_password(password, record["password_hash"]):
+        _FAILED_LOGINS.setdefault(cleaned_email, []).append(now)
         raise ValueError("Invalid email or password")
+
+    _FAILED_LOGINS.pop(cleaned_email, None)
     token = create_token(record)
     return {
         "user": {

@@ -18,10 +18,19 @@ export default function LoginPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    const trimmed = email.trim()
+    if (!/^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/.test(trimmed)) {
+      setError('Please enter a valid email address.')
+      return
+    }
+    if (!password) {
+      setError('Please enter your password.')
+      return
+    }
     setLoading(true)
     setError('')
     try {
-      await login(email.trim(), password)
+      await login(trimmed, password)
       pushToast('Signed in!', 'success')
       navigate('/app')
     } catch (err) {
@@ -60,7 +69,7 @@ export default function LoginPage() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="aarav@example.com"
+              placeholder="aarav@company.in"
               className="w-full kr-input rounded-xl px-3.5 py-2.5 text-base sm:text-sm min-h-[44px]"
             />
           </div>
