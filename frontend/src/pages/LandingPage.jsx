@@ -200,6 +200,8 @@ export default function LandingPage() {
   const [activeNav, setActiveNav] = useState('hero')
   const [mobileMenu, setMobileMenu] = useState(false)
   const [fogSliderM, setFogSliderM] = useState(150)
+  const [modelGuideOpen, setModelGuideOpen] = useState(false)
+  const [modelBannerDismissed, setModelBannerDismissed] = useState(false)
 
   useEffect(() => {
     api
@@ -933,7 +935,27 @@ export default function LandingPage() {
                   </svg>
                   GitHub
                 </a>
+                <button
+                  type="button"
+                  onClick={() => setModelGuideOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1B274A] text-white text-xs font-semibold hover:bg-[#F38C2B] hover:text-[#1B274A] transition"
+                >
+                  <Sparkles className="w-3.5 h-3.5 shrink-0" />
+                  AI Model Guide
+                </button>
               </div>
+              <p className="text-[11px] text-[var(--faint)] leading-relaxed pt-1">
+                Hosted demo uses deterministic template briefs. Want Strands Agents + Bedrock or Ollama?{' '}
+                <a
+                  href="https://github.com/Dhanush-Vel/Kohra-Run-Amazon"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline font-semibold text-[var(--text)] hover:text-[var(--accent)]"
+                >
+                  Check the GitHub README
+                </a>
+                .
+              </p>
             </div>
           </div>
         </div>
@@ -945,6 +967,137 @@ export default function LandingPage() {
           </span>
         </div>
       </footer>
+
+      {/* Floating Professional AI Model Notice Pill */}
+      {!modelBannerDismissed && !modelGuideOpen && (
+        <div className="fixed bottom-4 right-4 z-40 max-w-xs sm:max-w-sm">
+          <div className="rounded-2xl bg-[#1B274A] text-white p-3.5 shadow-2xl border border-[#E7D7BA]/25 flex items-start gap-3">
+            <div className="w-8 h-8 rounded-xl bg-[#F38C2B]/20 text-[#F38C2B] flex items-center justify-center shrink-0 mt-0.5">
+              <Sparkles className="w-4 h-4" />
+            </div>
+            <div className="flex-1 min-w-0 space-y-1">
+              <div className="text-xs font-bold">Hosted Demo &amp; AI Models</div>
+              <p className="text-[11px] text-white/80 leading-relaxed">
+                All route optimization &amp; live Open-Meteo features work here. For Strands Agents
+                (Bedrock / Ollama), see our GitHub guide below.
+              </p>
+              <div className="flex items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setModelGuideOpen(true)}
+                  className="px-2.5 py-1 rounded-lg bg-[#F38C2B] text-[#1B274A] text-[11px] font-bold hover:bg-[#FF9900] transition"
+                >
+                  Open Guide
+                </button>
+                <a
+                  href="https://github.com/Dhanush-Vel/Kohra-Run-Amazon"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[11px] font-semibold text-[#E7D7BA] underline hover:text-white"
+                >
+                  GitHub &rarr;
+                </a>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setModelBannerDismissed(true)}
+              aria-label="Dismiss AI model notice"
+              className="p-1 rounded-lg text-white/60 hover:text-white hover:bg-white/10"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Professional AI Model & GitHub Setup Modal */}
+      {modelGuideOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="model-guide-title"
+          className="fixed inset-0 z-50 bg-[#1B274A]/60 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => setModelGuideOpen(false)}
+        >
+          <div
+            className="w-full max-w-lg rounded-[24px] bg-[var(--surface)] border border-[var(--border)] shadow-2xl p-6 sm:p-7 space-y-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-1">
+                <span className="kr-eyebrow">AI &amp; Local Model Setup</span>
+                <h3 id="model-guide-title" className="text-xl font-bold text-[var(--text)]">
+                  Running Strands Agents &amp; LLM Models
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setModelGuideOpen(false)}
+                aria-label="Close modal"
+                className="p-2 rounded-xl hover:bg-[var(--surface-2)] text-[var(--muted)]"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-sm text-[var(--muted)] leading-relaxed">
+              <p>
+                <strong className="text-[var(--text)]">Hosted on Vercel:</strong> Every core
+                feature—route optimization, Open-Meteo forecasts, Time Machine, Fleet Dispatch,
+                Heatmap, and multilingual briefs (English, Tamil, Hindi)—runs live here using our
+                fast deterministic brief engine (<code className="text-xs font-mono">BRIEF_PROVIDER=template</code>).
+              </p>
+              <div className="rounded-2xl bg-[var(--surface-2)] border border-[var(--border)] p-4 space-y-2 text-xs">
+                <div className="font-bold text-[var(--text)]">
+                  Want to run full Strands Agents (Amazon Bedrock or Ollama)?
+                </div>
+                <ol className="list-decimal list-inside space-y-1.5 text-[var(--muted)]">
+                  <li>
+                    Clone the repository from the GitHub link at the bottom of the landing page.
+                  </li>
+                  <li>
+                    Install local AI dependencies:{' '}
+                    <code className="px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)] font-mono">
+                      pip install -r backend/requirements-local.txt
+                    </code>
+                  </li>
+                  <li>
+                    Set{' '}
+                    <code className="px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)] font-mono">
+                      BRIEF_PROVIDER=bedrock
+                    </code>{' '}
+                    (with AWS credentials) or{' '}
+                    <code className="px-1.5 py-0.5 rounded bg-[var(--surface)] border border-[var(--border)] font-mono">
+                      BRIEF_PROVIDER=ollama
+                    </code>
+                    .
+                  </li>
+                </ol>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => setModelGuideOpen(false)}
+                className="kr-btn-secondary px-4 py-2 rounded-xl text-xs font-semibold"
+              >
+                Close
+              </button>
+              <a
+                href="https://github.com/Dhanush-Vel/Kohra-Run-Amazon"
+                target="_blank"
+                rel="noreferrer"
+                className="aurora-btn px-4 py-2 rounded-xl text-xs font-semibold inline-flex items-center gap-1.5"
+              >
+                Open GitHub Repo
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

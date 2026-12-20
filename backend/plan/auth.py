@@ -18,7 +18,12 @@ _EPHEMERAL_SECRET = secrets.token_hex(32)
 
 
 def _signing_secret() -> bytes:
-    return os.environ.get("AUTH_SECRET", _EPHEMERAL_SECRET).encode("utf-8")
+    secret = (
+        os.environ.get("SECRET_KEY", "").strip()
+        or os.environ.get("AUTH_SECRET", "").strip()
+        or _EPHEMERAL_SECRET
+    )
+    return secret.encode("utf-8")
 
 
 def require_login_enabled() -> bool:
@@ -79,6 +84,29 @@ def verify_token(token: str) -> dict[str, Any] | None:
         return payload
     except Exception:
         return None
+
+
+def ensure_user_from_token(payload: dict[str, Any]) -> dict[str, Any]:
+    """Recreate user row in SQLite from valid token claims if ephemeral storage reset."""
+    email = str(payload.get("email", "")).strip().lower()
+    user_id = str(payload.get("sub", "")).strip() or f"usr_{uuid.uuid4().hex[:10]}"
+    name = str(payload.get("name", "Rider")).strip() or "Rider"
+    role = str(payload.get("role", "rider")).strip()
+    if role not in ("rider", "dispatcher"):
+        role = "rider"
+
+    if email and not get_user_by_email_sql(email):
+        try:
+            create_user_sql(user_id, name, email, "stateless-token", role)
+        except Exception:
+            pass
+    return {
+        "sub": user_id,
+        "userId": user_id,
+        "name": name,
+        "email": email,
+        "role": role,
+    }
 
 
 def signup_user(name: str, email: str, password: str, role: str = "rider") -> dict[str, Any]:

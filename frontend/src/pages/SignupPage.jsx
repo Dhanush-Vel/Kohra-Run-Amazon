@@ -271,6 +271,9 @@ export default function SignupPage() {
           >
             Continue as guest
           </button>
+          <p className="text-[11px] text-[var(--faint)] leading-relaxed pt-1">
+            Hosted demo uses temporary storage; accounts and plans may reset.
+          </p>
         </div>
       </div>
     </AuthSplitShell>
