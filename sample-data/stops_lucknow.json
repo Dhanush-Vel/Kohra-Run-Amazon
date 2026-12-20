@@ -1,0 +1,16 @@
+{
+  "city": "Lucknow",
+  "startTime": "2026-12-20T06:00:00+05:30",
+  "language": "en",
+  "depot": {"lat": 26.8467, "lng": 80.9462},
+  "stops": [
+    {"id": "s1", "name": "Shaheed Path Gomti Nagar", "lat": 26.8124, "lng": 81.0089, "roadType": "highway", "windowStart": "06:00", "windowEnd": "11:00", "serviceMinutes": 6},
+    {"id": "s2", "name": "Kanpur Road Transport Nagar", "lat": 26.7689, "lng": 80.8842, "roadType": "open_road", "windowStart": "06:00", "windowEnd": "11:00", "serviceMinutes": 5},
+    {"id": "s3", "name": "Hazratganj Market", "lat": 26.8505, "lng": 80.9466, "roadType": "dense_cluster", "windowStart": "06:00", "windowEnd": "09:30", "serviceMinutes": 5},
+    {"id": "s4", "name": "Aminabad Bazaar", "lat": 26.8465, "lng": 80.9271, "roadType": "dense_cluster", "windowStart": "06:00", "windowEnd": "09:30", "serviceMinutes": 5},
+    {"id": "s5", "name": "Faizabad Road Indira Nagar", "lat": 26.8832, "lng": 80.9969, "roadType": "open_road", "windowStart": "07:00", "windowEnd": "11:30", "serviceMinutes": 6},
+    {"id": "s6", "name": "Chowk Old City", "lat": 26.8655, "lng": 80.9094, "roadType": "dense_cluster", "windowStart": "06:00", "windowEnd": "09:30", "serviceMinutes": 5},
+    {"id": "s7", "name": "Sitapur Road Jankipuram", "lat": 26.9241, "lng": 80.9436, "roadType": "highway", "windowStart": "07:30", "windowEnd": "12:00", "serviceMinutes": 6},
+    {"id": "s8", "name": "Alambagh Crossing", "lat": 26.8128, "lng": 80.9001, "roadType": "dense_cluster", "windowStart": "06:00", "windowEnd": "10:00", "serviceMinutes": 5}
+  ]
+}

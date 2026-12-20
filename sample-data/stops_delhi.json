@@ -1,0 +1,17 @@
+{
+  "city": "Delhi",
+  "startTime": "2026-12-20T06:00:00+05:30",
+  "language": "en",
+  "depot": {"lat": 28.6139, "lng": 77.2090},
+  "stops": [
+    {"id": "s1", "name": "NH-48 Mahipalpur", "lat": 28.5471, "lng": 77.1204, "roadType": "highway", "windowStart": "06:00", "windowEnd": "11:00", "serviceMinutes": 6},
+    {"id": "s2", "name": "Dwarka Sector 10", "lat": 28.5812, "lng": 77.0585, "roadType": "open_road", "windowStart": "06:00", "windowEnd": "11:00", "serviceMinutes": 5},
+    {"id": "s3", "name": "Karol Bagh Market", "lat": 28.6519, "lng": 77.1909, "roadType": "dense_cluster", "windowStart": "06:00", "windowEnd": "09:30", "serviceMinutes": 5},
+    {"id": "s4", "name": "Paharganj Main Bazaar", "lat": 28.6448, "lng": 77.2121, "roadType": "dense_cluster", "windowStart": "06:00", "windowEnd": "09:30", "serviceMinutes": 5},
+    {"id": "s5", "name": "DND Flyway Noida Link", "lat": 28.5706, "lng": 77.2839, "roadType": "highway", "windowStart": "07:00", "windowEnd": "11:30", "serviceMinutes": 6},
+    {"id": "s6", "name": "Lajpat Nagar Central", "lat": 28.5677, "lng": 77.2433, "roadType": "dense_cluster", "windowStart": "06:00", "windowEnd": "10:00", "serviceMinutes": 5},
+    {"id": "s7", "name": "Vasant Kunj Nelson Mandela Rd", "lat": 28.5326, "lng": 77.1525, "roadType": "open_road", "windowStart": "07:00", "windowEnd": "11:30", "serviceMinutes": 6},
+    {"id": "s8", "name": "Connaught Place Outer", "lat": 28.6315, "lng": 77.2167, "roadType": "dense_cluster", "windowStart": "06:00", "windowEnd": "09:30", "serviceMinutes": 5},
+    {"id": "s9", "name": "Rohini Outer Ring Rd", "lat": 28.7161, "lng": 77.1167, "roadType": "open_road", "windowStart": "07:30", "windowEnd": "12:00", "serviceMinutes": 6}
+  ]
+}

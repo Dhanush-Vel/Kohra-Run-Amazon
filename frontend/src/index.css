@@ -1,0 +1,99 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #070b14;
+    color: #f1f5f9;
+  }
+
+  *:focus-visible {
+    outline: 2px solid #5eead4;
+    outline-offset: 2px;
+  }
+}
+
+.aurora-bg {
+  background:
+    radial-gradient(60% 45% at 18% 8%, rgba(94, 234, 212, 0.12), transparent 70%),
+    radial-gradient(50% 40% at 85% 15%, rgba(167, 139, 250, 0.13), transparent 70%),
+    linear-gradient(180deg, #070b14 0%, #0b1220 55%, #0e1626 100%);
+}
+
+.glass-card {
+  background: rgba(14, 22, 38, 0.68);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.aurora-gradient-text {
+  background: linear-gradient(135deg, #5eead4 0%, #a78bfa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.aurora-btn {
+  background: linear-gradient(135deg, #5eead4 0%, #a78bfa 100%);
+  color: #070b14;
+}
+
+.aurora-btn:hover {
+  filter: brightness(1.07);
+}
+
+@keyframes fogDrift {
+  0% {
+    transform: translate3d(-4%, 0, 0) scale(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: translate3d(4%, -1.5%, 0) scale(1.04);
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(-4%, 0, 0) scale(1);
+    opacity: 0.35;
+  }
+}
+
+.fog-mist {
+  animation: fogDrift 18s ease-in-out infinite;
+}
+
+@keyframes pulseRing {
+  0% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(251, 113, 133, 0.7);
+  }
+  70% {
+    transform: scale(1.05);
+    box-shadow: 0 0 0 10px rgba(251, 113, 133, 0);
+  }
+  100% {
+    transform: scale(0.95);
+    box-shadow: 0 0 0 0 rgba(251, 113, 133, 0);
+  }
+}
+
+.danger-marker-pulse {
+  animation: pulseRing 2s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .fog-mist,
+  .danger-marker-pulse {
+    animation: none !important;
+  }
+}
+
+.leaflet-container {
+  font-family: 'Inter', sans-serif;
+  background: #090e1a;
+  z-index: 1;
+}

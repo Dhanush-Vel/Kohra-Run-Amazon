@@ -1,0 +1,17 @@
+{
+  "city": "Chennai",
+  "startTime": "2026-12-20T06:00:00+05:30",
+  "language": "en",
+  "depot": {"lat": 13.0827, "lng": 80.2707},
+  "stops": [
+    {"id": "s1", "name": "Triplicane High Rd", "lat": 13.0588, "lng": 80.2756, "roadType": "open_road", "windowStart": "06:00", "windowEnd": "10:00", "serviceMinutes": 8},
+    {"id": "s2", "name": "Mylapore Luz Corner", "lat": 13.0368, "lng": 80.2676, "roadType": "open_road", "windowStart": "06:00", "windowEnd": "10:30", "serviceMinutes": 8},
+    {"id": "s3", "name": "T. Nagar Pondy Bazaar", "lat": 13.0418, "lng": 80.2341, "roadType": "highway", "windowStart": "06:00", "windowEnd": "10:30", "serviceMinutes": 8},
+    {"id": "s4", "name": "Guindy Industrial Estate", "lat": 13.0067, "lng": 80.2206, "roadType": "dense_cluster", "windowStart": "07:00", "windowEnd": "11:00", "serviceMinutes": 5},
+    {"id": "s5", "name": "Adyar Gandhi Nagar", "lat": 13.0063, "lng": 80.2574, "roadType": "dense_cluster", "windowStart": "07:00", "windowEnd": "11:00", "serviceMinutes": 5},
+    {"id": "s6", "name": "ECR Thiruvanmiyur", "lat": 12.9830, "lng": 80.2594, "roadType": "open_road", "windowStart": "07:00", "windowEnd": "11:30", "serviceMinutes": 5},
+    {"id": "s7", "name": "Velachery Bypass", "lat": 12.9756, "lng": 80.2207, "roadType": "dense_cluster", "windowStart": "07:00", "windowEnd": "11:30", "serviceMinutes": 6},
+    {"id": "s8", "name": "OMR Sholinganallur", "lat": 12.9010, "lng": 80.2279, "roadType": "highway", "windowStart": "07:30", "windowEnd": "12:00", "serviceMinutes": 6},
+    {"id": "s9", "name": "Porur Bypass", "lat": 13.0382, "lng": 80.1565, "roadType": "highway", "windowStart": "07:30", "windowEnd": "12:30", "serviceMinutes": 6}
+  ]
+}
