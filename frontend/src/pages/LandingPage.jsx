@@ -12,6 +12,7 @@ import {
   FileText,
   Flame,
   History,
+  Mail,
   Menu,
   MessageSquare,
   PackageCheck,
@@ -197,9 +198,13 @@ export default function LandingPage() {
 
   useEffect(() => {
     const onScroll = () => {
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80) {
+        setActiveNav('faq')
+        return
+      }
       for (const item of [...NAV_ITEMS].reverse()) {
         const el = document.getElementById(item.id)
-        if (el && el.getBoundingClientRect().top <= 160) {
+        if (el && el.getBoundingClientRect().top <= 180) {
           setActiveNav(item.id)
           break
         }
@@ -226,9 +231,9 @@ export default function LandingPage() {
   }
 
   return (
-    <div className="kohra-sandal-bg min-h-screen relative overflow-x-hidden">
-      {/* Sticky Floating Header */}
-      <header className="sticky top-3 z-40 px-4">
+    <div className="kohra-sandal-bg min-h-screen relative overflow-x-clip">
+      {/* Fixed Frosted Glassmorphism Header */}
+      <header className="fixed top-3 left-0 right-0 z-50 px-4">
         <div className="kr-container kr-topbar rounded-full px-4 py-2 flex items-center justify-between gap-3">
           <Link to="/" aria-label="Kohra Run Home" className="shrink-0">
             <KohraLogo />
@@ -302,7 +307,7 @@ export default function LandingPage() {
         )}
       </header>
 
-      <main className="kr-container px-4 sm:px-6">
+      <main className="kr-container px-4 sm:px-6 pt-20">
         {/* 1. HERO */}
         <section id="hero" className="py-16 lg:py-24 scroll-mt-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
@@ -730,22 +735,91 @@ export default function LandingPage() {
         </section>
       </main>
 
-      <footer className="kr-container px-4 sm:px-6 py-8 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-4 text-xs text-[var(--muted)]">
-        <div className="space-y-1">
-          <p className="font-semibold text-[var(--text)]">
-            Decision aid only, not a safety guarantee. Orders and alerts are simulated. Not
-            affiliated with Amazon.
-          </p>
-          <p>Credits: Open-Meteo weather &amp; geocoding, Leaflet / CARTO, Corbel by Code and Chill.</p>
+      <footer className="border-t border-[var(--border)] bg-[var(--surface)]/70">
+        <div className="kr-container px-4 sm:px-6 py-12 grid grid-cols-1 md:grid-cols-12 gap-8">
+          {/* Brand + Disclaimers */}
+          <div className="md:col-span-5 space-y-4">
+            <KohraLogo />
+            <p className="text-sm text-[var(--muted)] max-w-sm">
+              Fog-aware winter last-mile delivery routing for India. Built to keep riders out of
+              low-visibility highway hazards.
+            </p>
+            <p className="text-xs text-[var(--faint)] max-w-sm">
+              Decision aid only, not a safety guarantee. Orders and alerts are simulated. Not
+              affiliated with Amazon.
+            </p>
+          </div>
+
+          {/* Product Links */}
+          <div className="md:col-span-3 space-y-3">
+            <h3 className="text-xs uppercase tracking-[0.08em] font-bold text-[var(--text)]">
+              Product
+            </h3>
+            <ul className="space-y-2 text-sm text-[var(--muted)]">
+              <li>
+                <Link to="/app/planner" className="hover:text-[var(--text)]">
+                  Route Planner
+                </Link>
+              </li>
+              <li>
+                <Link to="/app/time-machine" className="hover:text-[var(--text)]">
+                  Time Machine
+                </Link>
+              </li>
+              <li>
+                <Link to="/app/fleet" className="hover:text-[var(--text)]">
+                  Fleet Dispatch
+                </Link>
+              </li>
+              <li>
+                <Link to="/app/heatmap" className="hover:text-[var(--text)]">
+                  Fog Risk Heatmap
+                </Link>
+              </li>
+              <li>
+                <Link to="/app/assistant" className="hover:text-[var(--text)]">
+                  Ask Kohra Assistant
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          {/* Contact & Creator */}
+          <div className="md:col-span-4 space-y-3">
+            <h3 className="text-xs uppercase tracking-[0.08em] font-bold text-[var(--text)]">
+              Contact
+            </h3>
+            <div className="rounded-2xl bg-[var(--surface-2)] border border-[var(--border)] p-4 space-y-2.5 text-sm">
+              <div>
+                <div className="font-bold text-[var(--text)]">Dhanush D</div>
+                <div className="text-xs text-[var(--muted)]">Creator &middot; Kohra Run</div>
+              </div>
+              <a
+                href="mailto:dhanushsinger872@gmail.com"
+                className="flex items-center gap-2 text-xs font-semibold text-[var(--text)] hover:text-[var(--accent)]"
+              >
+                <Mail className="w-4 h-4 text-[var(--accent)] shrink-0" />
+                dhanushsinger872@gmail.com
+              </a>
+              <a
+                href="https://github.com/Dhanush-Vel/Kohra-Run-Amazon"
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-2 text-xs font-semibold text-[var(--text)] hover:text-[var(--accent)]"
+              >
+                <ExternalLink className="w-4 h-4 text-[var(--accent)] shrink-0" />
+                github.com/Dhanush-Vel/Kohra-Run-Amazon
+              </a>
+            </div>
+          </div>
         </div>
-        <a
-          href="https://github.com/Dhanush-Vel/Kohra-Run-Amazon"
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1.5 font-semibold text-[var(--text)] hover:text-[var(--accent)]"
-        >
-          <ExternalLink className="w-4 h-4" /> GitHub Repository
-        </a>
+
+        <div className="kr-container px-4 sm:px-6 py-4 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-3 text-xs text-[var(--faint)]">
+          <span>&copy; 2026 Kohra Run &middot; Built for WinterHacks 2026</span>
+          <span>
+            Credits: Open-Meteo, Leaflet / CARTO, Strands Agents, Corbel by Code and Chill
+          </span>
+        </div>
       </footer>
     </div>
   )
